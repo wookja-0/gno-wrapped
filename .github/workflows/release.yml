@@ -1,8 +1,9 @@
 name: Release
 
-# main (a push or a merged pull request): test, build amd64 images tagged with the commit, deploy them.
+# main (a push or a merged pull request): test, build arm64 images tagged with the commit, deploy them.
 # A merged pull request whose last commit passed CI isn't tested again; a direct push to main is.
-# Images before the move to the shared CronBark host (x86_64) are arm64 only: no rollback to those.
+# Images from the shared CronBark host (x86_64, before the move to the t4g.small) are amd64 only:
+# no rollback to those.
 # Run by hand with a commit SHA to redeploy images that already exist (a rollback).
 on:
   push:
@@ -56,7 +57,7 @@ jobs:
     needs: [tested, ci]
     # after CI, or without it when the pull request's CI passed
     if: ${{ !cancelled() && !inputs.sha && needs.tested.result == 'success' && (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && needs.tested.outputs.pr)) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
@@ -74,7 +75,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.name }}
-          platforms: linux/amd64
+          platforms: linux/arm64
           push: true
           tags: |
             ghcr.io/${{ github.repository }}-${{ matrix.name }}:${{ github.sha }}
