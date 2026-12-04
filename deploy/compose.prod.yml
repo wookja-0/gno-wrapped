@@ -1,9 +1,7 @@
-# Production stack: the images built by .github/workflows/release.yml. Run from the repo root on
-# the server (deploy/deploy.sh does):
+# Production stack: the images built by .github/workflows/release.yml, behind Caddy (HTTPS from
+# Let's Encrypt). Run from the repo root on the server (deploy/deploy.sh does):
 #   IMAGE_TAG=<sha> docker compose --env-file .env -f deploy/compose.prod.yml up -d
-# The server is shared with CronBark: its nginx (compose project "app", network
-# app_cronbark-network) terminates HTTPS for DOMAIN and proxies to web as gno-wrapped-web:3000.
-# Nothing here publishes a port. Memory limits keep a runaway container from starving CronBark.
+# Memory limits keep the stack inside a 2 GB instance (t4g.small) with its 1 GB of swap.
 name: gno-wrapped
 
 x-logging: &logging
@@ -55,12 +53,24 @@ services:
     mem_limit: 512m
     restart: unless-stopped
     logging: *logging
-    networks:
-      default:
-      cronbark:
-        aliases: [gno-wrapped-web]
 
-networks:
-  cronbark:
-    external: true
-    name: app_cronbark-network
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # certificates: keep them, Let's Encrypt rate-limits re-issuing
+      - caddy_config:/config
+    depends_on: [web]
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -36,7 +36,7 @@ if ! healthy "$sha"; then
 fi
 
 echo "$sha" >.deployed
-# unused images of this repo older than a week (the host is shared: leave other images alone)
+# unused images of this repo older than a week (Caddy's image stays)
 docker image prune -af --filter "until=168h" \
   --filter "label=org.opencontainers.image.source=https://github.com/wookja-0/gno-wrapped" >/dev/null
 echo "deployed ${sha}"
