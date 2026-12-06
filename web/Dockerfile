@@ -1,5 +1,5 @@
 # Production image: next build (standalone) → minimal Node runtime.
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -9,7 +9,7 @@ ARG NEXT_PUBLIC_SHARE_BASE_URL=http://localhost:3000
 ENV NEXT_PUBLIC_SHARE_BASE_URL=$NEXT_PUBLIC_SHARE_BASE_URL NEXT_TELEMETRY_DISABLED=1
 RUN npx next build
 
-FROM node:24-alpine
+FROM node:25-alpine
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 WRAPPED_API_URL=http://api:8080
 COPY --from=build /app/.next/standalone ./
