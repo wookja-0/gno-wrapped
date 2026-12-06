@@ -26,8 +26,8 @@ jobs:
       run:
         working-directory: ${{ matrix.dir }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: ${{ matrix.dir }}/go.mod
           cache-dependency-path: batch/go.sum
@@ -42,19 +42,19 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - uses: actions/setup-go@v5 # the e2e tests start the api with `go run`
+      - uses: actions/setup-go@v7 # the e2e tests start the api with `go run`
         with:
           go-version-file: api/go.mod
           cache-dependency-path: batch/go.sum
       - run: npm ci
       # next build's cache (the e2e step builds the app): same lockfile, then the closest previous build
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: web/.next/cache
           key: next-${{ hashFiles('web/package-lock.json') }}-${{ hashFiles('web/src/**') }}
@@ -69,7 +69,7 @@ jobs:
       - run: npm run e2e
         env:
           E2E_PROD: '1'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-results
