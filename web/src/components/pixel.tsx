@@ -1,5 +1,12 @@
 import type { CSSProperties } from 'react';
-import { type Art, personaBadge, personaBadgeRows, personaOrbit, wordmark } from '@/lib/art';
+import { type Art, artSvg, personaBadge, personaBadgeRows, personaOrbit, wordmark } from '@/lib/art';
+
+/** Pixel art as a single image: for art drawn many times at once (the intro's ring of cards). */
+export function PixelImg({ art }: { art: Art }) {
+  const w = art.cols * art.p, h = art.rows.length * art.p;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={artSvg([{ art, x: 0, y: 0 }], w, h)} width={w} height={h} alt="" aria-hidden="true" style={{ display: 'block', imageRendering: 'pixelated' }} />;
+}
 
 export function Pixel({ art, style, label }: { art: Art; style?: CSSProperties; label?: string }) {
   return (
@@ -61,13 +68,13 @@ export function PersonaBadge({ id, p, label, orbit = false, float = false, foil 
 }
 
 /** "GNO WRAPPED" pixel wordmark with an offset drop shadow. */
-export function Wordmark({ p, twoLines = false }: { p: number; twoLines?: boolean }) {
+export function Wordmark({ p, twoLines = false, lite = false }: { p: number; twoLines?: boolean; lite?: boolean }) {
   const sh = Math.max(1, Math.round(p / 2));
   return (
     <div role="img" aria-label="Gno Wrapped" style={{ display: 'flex', flexDirection: 'column', gap: twoLines ? p * 2 : 0, filter: `drop-shadow(${sh}px ${sh}px 0 #1A2A78)` }}>
       {wordmark(p, { twoLines }).map((line, li) => (
         <div key={li} style={{ display: 'flex', gap: p }}>
-          {line.map((L, i) => <Pixel key={i} art={L} />)}
+          {line.map((L, i) => (lite ? <PixelImg key={i} art={L} /> : <Pixel key={i} art={L} />))}
         </div>
       ))}
     </div>

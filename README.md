@@ -154,7 +154,8 @@ All data is public on-chain data. Share links still never carry the address:
   (a day-by-day pattern can be matched against the chain) and has no day list (transaction hashes lead
   to the address), and Realm Pioneer doesn't say which realms.
   The share card and image never show the address either.
-- Persona ranks are shown only on the owner's own recap. There is no public leaderboard.
+- A persona rank shows on the owner's recap and in what they choose to share (the share link, the post
+  and the cards). There is no public leaderboard.
 - Persona pages show aggregates only. Bots are left out, and so is anything counted over fewer than
   5 addresses (a realm, an achievement, a bucket of the ranking), so a small persona can't single
   anyone out.

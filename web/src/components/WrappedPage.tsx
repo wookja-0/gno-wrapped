@@ -15,6 +15,7 @@ import { CompareForm } from './CompareForm';
 import { DiscordIcon, XIcon } from './BrandIcons';
 import { Tilt } from './Tilt';
 import { Flip } from './Flip';
+import { LiveCard } from './LiveCard';
 import { TradingCard } from './TradingCard';
 import { useSpotlight } from './Spotlight';
 import { ClockCard } from './HourlyChart';
@@ -216,10 +217,11 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                   );
                 }
                 const legendary = tier === 'legendary';
+                const holo = tier === 'rare' || tier === 'epic' || legendary; // rare and up tilt with their rarity's foil
                 const body = (
                   <>
                     {legendary ? (
-                      // the rarest ones shine: the card tilts and a foil runs through the icon's pixels
+                      // the rarest also get a foil through the icon's pixels
                       <div style={{ position: 'relative' }}><Pixel art={achievementIcon(id, 4)} /><PixelFoil rows={achievementIconRows(id)} p={4} /></div>
                     ) : <Pixel art={achievementIcon(id, 4)} />}
                     <div style={{ minWidth: 0 }}>
@@ -234,7 +236,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                 );
                 return (
                   <Reveal as="li" key={id} className={['gw-ach', tier ? `gw-ach-${tier}` : '', isNew ? 'gw-ach-new' : ''].join(' ')} delay={i * 40}>
-                    {legendary ? <Tilt max={8} touch className="gw-ach-tilt">{body}</Tilt> : body}
+                    {holo ? <Tilt max={8} touch holo={tier} className="gw-ach-tilt">{body}</Tilt> : body}
                     {isNew && <span className="gw-ach-shine" aria-hidden="true" />}
                   </Reveal>
                 );
@@ -467,9 +469,10 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
           </Reveal>
         )}
 
-        {/* share (owner) / get your own (shared view) */}
+        {/* share (owner) / get your own (shared view), each around the season's trading card */}
         {shared ? (
           <Reveal as="section" id="share" className="gw-share" label={c.getYourOwn}>
+            {season && <div className="gw-share-visual"><LiveCard vm={cardVm(data, c, shares)} label={c.sharedCardOpen} title={c.sharedCardTitle} /></div>}
             <div className="gw-share-text">
               <h2 className="gw-h2">{c.getYourOwn}</h2>
               <p className="gw-lede">{season ? c.sharedLede(season) : ''}</p>
@@ -483,16 +486,24 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                 <CompareForm season={season.id} pair={(mine) => [mine, data.shareId!]} label={c.compareMine} placeholder={c.yourLink} />
               )}
             </div>
-            {season && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <Tilt max={6}><img className="gw-og-preview" src={ogSrc} width={1200} height={630} alt={c.shareCardAlt(persona.title, data.txCount)} /></Tilt>
-            )}
           </Reveal>
         ) : (
           <Reveal as="section" id="share" className="gw-share" label={c.shareTitle}>
+            {season && (
+              <div className="gw-share-visual">
+                <LiveCard vm={cardVm(data, c, shares)} label={c.cardOpen} title={c.cardTitle} />
+                {/* what X and Discord show for the link */}
+                <figure className="gw-og-small">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="gw-og-preview" src={ogSrc} width={1200} height={630} alt={c.shareCardAlt(persona.title, data.txCount)} />
+                  <figcaption className="gw-hint">{c.linkPreview}</figcaption>
+                </figure>
+              </div>
+            )}
             <div className="gw-share-text">
               <h2 className="gw-h2">{c.shareTitle}</h2>
               <p className="gw-lede">{persona.title} · {c.transactions(data.txCount)}</p>
+              <span className="gw-share-label">{c.shareGroup}</span>
               <div className="gw-share-actions">
                 <a className="gw-btn gw-btn-x" href={season ? xIntentUrl(data, c.sharePost) : undefined} target="_blank" rel="noopener">
                   <XIcon size={16} /> {c.shareToX}
@@ -503,23 +514,23 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                 <button type="button" className="gw-btn" onClick={() => copy(link, c.linkCopied)}>
                   <Icon d={LINK} size={16} /> {c.copyLink}
                 </button>
+              </div>
+              <span className="gw-share-label">{c.saveGroup}</span>
+              <div className="gw-share-actions">
                 <button type="button" className="gw-btn" onClick={() => download('summary')}>
                   <Icon d={['M12 4v11', 'M7 10l5 5 5-5', 'M5 20h14']} size={16} /> {c.downloadImage}
                 </button>
-                <button type="button" className="gw-btn" onClick={() => download('card')}>
-                  <Icon d={['M6 3h12v18H6z', 'M9 7h6', 'M9 17h6']} size={16} /> {c.downloadCard}
-                </button>
+                {season && (
+                  <button type="button" className="gw-btn" onClick={() => download('card')}>
+                    <Icon d={['M6 3h12v18H6z', 'M9 7h6', 'M9 17h6']} size={16} /> {c.downloadCard}
+                  </button>
+                )}
               </div>
-              <p className="gw-hint" style={{ marginTop: 12 }}>{c.shareHint}</p>
+              <p className="gw-hint" style={{ marginTop: 14 }}>{c.shareHint}</p>
               {season && data.shareId && (
                 <CompareForm season={season.id} pair={(theirs) => [data.shareId!, theirs]} label={c.compareFriend} placeholder={c.theirLink} />
               )}
             </div>
-            {season && (
-              // What X and Discord show for the link.
-              // eslint-disable-next-line @next/next/no-img-element
-              <Tilt max={6}><img className="gw-og-preview" src={ogSrc} width={1200} height={630} alt={c.shareCardAlt(persona.title, data.txCount)} /></Tilt>
-            )}
           </Reveal>
         )}
       </main>

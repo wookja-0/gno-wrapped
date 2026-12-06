@@ -13,6 +13,12 @@ export function pix(rows: string[], pal: Record<string, string>, p: number): Art
   return { cols: rows[0].length, p, rows: rows.map((r) => [...r].map((ch) => pal[ch] ?? 'transparent')) };
 }
 
+/** Pieces of pixel art, each at (x, y), as one SVG data URL w x h: one image instead of a div per pixel. */
+export function artSvg(arts: { art: Art; x: number; y: number }[], w: number, h: number): string {
+  const rects = arts.flatMap(({ art, x, y }) => art.rows.flatMap((row, j) => row.flatMap((fill, i) => (fill === 'transparent' ? [] : [`<rect x="${x + i * art.p}" y="${y + j * art.p}" width="${art.p}" height="${art.p}" fill="${fill}"/>`]))));
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" shape-rendering="crispEdges">${rects.join('')}</svg>`)}`;
+}
+
 // ---------- wordmark (5x5 font) ----------
 
 const FONT: Record<string, string[]> = {
