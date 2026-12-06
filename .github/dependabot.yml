@@ -1,0 +1,38 @@
+# Version updates. Security updates (repo settings) open their own PRs as soon as an advisory lands.
+# Every merge to main deploys (release.yml), so updates come grouped: one PR per ecosystem and
+# interval for minor and patch bumps; majors come one by one, to be read first.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly, day: monday, time: "09:00", timezone: Asia/Seoul }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      web:
+        update-types: [minor, patch]
+
+  - package-ecosystem: gomod
+    directories: [/batch, /api]
+    schedule: { interval: weekly, day: monday, time: "09:00", timezone: Asia/Seoul }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      go:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly, time: "09:00", timezone: Asia/Seoul }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # base images: node, golang, distroless
+  - package-ecosystem: docker
+    directories: [/web, /api, /batch]
+    schedule: { interval: monthly, time: "09:00", timezone: Asia/Seoul }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: chore, include: scope }
