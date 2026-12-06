@@ -1,3 +1,3 @@
 module github.com/wookja-0/gno-wrapped/api
 
-go 1.25
+go 1.27
