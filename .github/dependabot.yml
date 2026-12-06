@@ -11,6 +11,13 @@ updates:
     groups:
       web:
         update-types: [minor, patch]
+    ignore:
+      # @types/node follows the runtime (Node 24 LTS, in web/Dockerfile and CI), not the newest Node
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint supports TypeScript 5 only (CI fails on 7); revisit when it supports 7
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: gomod
     directories: [/batch, /api]
@@ -28,7 +35,7 @@ updates:
     commit-message: { prefix: chore, include: scope }
     groups:
       actions:
-        patterns: ["*"]
+        update-types: [minor, patch] # majors one by one: the release's actions only run after a merge
 
   # base images: node, golang, distroless
   - package-ecosystem: docker
@@ -36,3 +43,7 @@ updates:
     schedule: { interval: monthly, time: "09:00", timezone: Asia/Seoul }
     open-pull-requests-limit: 5
     commit-message: { prefix: chore, include: scope }
+    ignore:
+      # Node moves by hand from LTS to LTS (24 → 26); odd majors like 25 aren't LTS
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
