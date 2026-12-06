@@ -14,7 +14,7 @@ and a share card for X and Discord. It follows the chain live, so new activity s
 > Gno Wrapped is an independent community project, not an official gno.land product.
 > It reads only public on-chain data.
 
-![Demo: the home page and its nine personas, a recap's badge tilting and flipping, the achievement collection by rarity, and a persona opened over the list](docs/demo.gif)
+![Demo: the home page's deck of sample cards dealing the next one, a recap's badge tilting, an epic achievement's foil, and the trading card held up close and turned over](docs/demo.gif)
 
 ## Key Features
 
@@ -25,7 +25,8 @@ and a share card for X and Discord. It follows the chain live, so new activity s
 - **Achievements**: eleven to collect, from Early Arrival to Citizen (a GovDAO or GnoSwap governance vote),
   Regular (30 active days), Flawless (20+ transactions, none failed) and Token Gardener (GnoSwap liquidity,
   staking or GNS delegation). Each shows how rare it is (Legendary for 1% of addresses or fewer, then Epic,
-  Rare, Common); the rest wait as grey silhouettes with their rule, and while the season is live,
+  Rare, Common), and rare and up shine with their rarity's pixel foil; the rest wait as grey silhouettes
+  with their rule, and while the season is live,
   Next up shows how close you are (e.g. 77 of 100 transactions).
 - **Your season in numbers**: arrival day and order, a timeline, transactions, percentile and success rate;
   a calendar with your longest streak (click a day for its transactions, linked to [Gnoscan](https://gnoscan.io));
@@ -41,11 +42,15 @@ and a share card for X and Discord. It follows the chain live, so new activity s
 
 - A post for X and Discord, a 1200×630 preview card, a 1080×1920 image and a 1080×1350 trading card,
   all with your achievement icons. Share links never carry your address ([Privacy](#privacy)).
+- **Your card**: the trading card leads the share section, framed in your persona's rarity (gold, violet,
+  silver-blue or plain) with a set mark. Tap it to hold it up close: it turns over to its back and, on a
+  phone, follows the phone's tilt. A shared recap shows the card too.
 - **Compare**: two share links side by side, with neither address shown.
 
 ### Around the season
 
-- **Home page**: connect Adena or paste an address, next to the season's live numbers and the nine personas.
+- **Home page**: connect Adena or paste an address, next to the season's live numbers and a deck of sample
+  cards, one per persona, dealt one after another (arrows, a swipe or the dots move it by hand).
 - **Persona pages**: `/personas` lists the nine with their rules; `/personas/<id>` shows how the addresses
   with that persona spent the season (median transactions and active days, busiest time of day, top realms,
   achievements, how the ranking spreads). From the list, it opens over it.
@@ -62,11 +67,11 @@ The persona and achievement rules are in [`batch/build.go`](batch/build.go) and
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/intro.png" alt="The home page: connect Adena or paste an address, live season stats, and the nine personas"></td>
+    <td width="50%"><img src="docs/screenshots/intro.png" alt="The home page: connect Adena or paste an address, live season stats, and a deck of sample cards, one per persona"></td>
     <td width="50%"><img src="docs/screenshots/recap.png" alt="A recap: persona, rank, headline stats and the start of the achievement collection"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/collection.png" alt="The achievement collection: earned ones in colour with their rarity, the rest as grey silhouettes with their rule"></td>
+    <td width="50%"><img src="docs/screenshots/collection.png" alt="The achievement collection: earned ones in colour with their rarity, an epic one lit by its pixel foil, the rest as grey silhouettes with their rule"></td>
     <td width="50%"><img src="docs/screenshots/persona-detail.png" alt="A persona opened from the list: its rule, rarity and how the addresses with it spent the season"></td>
   </tr>
 </table>
@@ -74,7 +79,7 @@ The persona and achievement rules are in [`batch/build.go`](batch/build.go) and
 <table>
   <tr>
     <td width="69%"><img src="docs/screenshots/share-card.png" alt="Share card shown on X and Discord, with the achievement icons"></td>
-    <td width="31%"><img src="docs/screenshots/trading-card.png" alt="The 1080x1350 trading card: the persona badge with a foil, the persona, three numbers and the achievements framed by rarity"></td>
+    <td width="31%"><img src="docs/screenshots/trading-card.png" alt="The 1080x1350 trading card: a frame in the persona's rarity, the badge in a window of rays and stars, three numbers, the achievements and an S1 · EPIC mark"></td>
   </tr>
 </table>
 
