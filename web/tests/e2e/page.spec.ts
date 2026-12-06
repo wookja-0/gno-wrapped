@@ -6,6 +6,8 @@ const UNKNOWN = 'g1wrappedemptyqqqqqqqqqqqqqqqqqqqqqqqqqq';
 const SECTIONS = ['Arrival', 'Activity', 'Top realms', 'Builder', 'DeFi', 'Fuel'];
 
 // Wait for hydration so clicks aren't lost on server-rendered HTML.
+const EVERY_MS = 4200, PICK_PAUSE_MS = 8000; // PersonaPick's deck: one card every 4.2 s; held 8 s after a dot is picked
+
 async function open(page: Page, url: string) {
   await page.goto(url);
   await page.locator('[data-hydrated]').waitFor();
@@ -132,6 +134,10 @@ test.describe('share view (/s1/s/<id>)', () => {
     await expect(cta.getByRole('link', { name: 'Unwrap your own' })).toHaveAttribute('href', '/');
     await expect(page.getByRole('button', { name: 'Download image' })).toHaveCount(0);
     await expect(page.locator('#gw-summary-export')).toHaveCount(0);
+    // the season's card is there to look at, not to save
+    await expect(cta.getByRole('button', { name: 'Season card: hold it up close' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Download card' })).toHaveCount(0);
+    await expect(page.locator('#gw-card-export')).toHaveCount(0);
   });
 
   test('masked realm paths have no Gnoscan link', async ({ page }) => {
@@ -431,6 +437,46 @@ test.describe('achievements and timeline', () => {
     await expect(page.locator('#gw-card-export > div')).toHaveCSS('height', '1350px');
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download card' }).click()]);
     expect(file.suggestedFilename()).toBe('gno-wrapped-s1-card.png');
+  });
+
+  test('rare and up tilt in their rarity\'s foil; common ones stay flat', async ({ page }) => {
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    const ach = page.getByRole('region', { name: 'Achievements' });
+    await expect(ach.locator('.gw-ach').filter({ hasText: 'Realm Pioneer' }).locator('.gw-holo')).toHaveClass(/gw-holo-epic/);
+    await expect(ach.locator('.gw-ach').filter({ hasText: 'Early Arrival' }).locator('.gw-tilt')).toHaveCount(0);
+  });
+
+  test('your card: held up close, turned over, put back', async ({ page }) => {
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    const card = page.getByRole('button', { name: 'Your card: hold it up close' });
+    await expect(card.locator('.gw-holo')).toHaveClass(/gw-holo-epic/); // Realm Hopper: 4.5% of addresses
+    await card.click();
+    const up = page.getByRole('dialog', { name: 'Your card' });
+    await expect(up).toBeVisible();
+    const flip = up.getByRole('button', { name: 'Turn the card over' });
+    await expect(flip).toHaveAttribute('aria-pressed', 'false');
+    await flip.click();
+    await expect(flip).toHaveAttribute('aria-pressed', 'true');
+    await expect(up).toContainText('Top 6% of Realm Hoppers'); // the back
+    await page.keyboard.press('Escape');
+    await expect(up).toBeHidden();
+    await expect(card).toBeFocused();
+    // the card leads the share section; the link preview is small, under the buttons
+    const share = page.getByRole('region', { name: 'Share your Wrapped' });
+    await expect(share.getByRole('button', { name: 'Your card: hold it up close' })).toBeVisible();
+    await expect(share.locator('.gw-og-small')).toContainText('How your link shows on X and Discord');
+  });
+
+  test('your card under reduced motion: no flight, the foil faint and still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await page.getByRole('button', { name: 'Your card: hold it up close' }).click();
+    const up = page.getByRole('dialog', { name: 'Your card' });
+    await expect(up).toBeVisible();
+    expect(await up.locator('.gw-cardpop-stage').evaluate((e) => e.getAnimations().length)).toBe(0);
+    expect(Number(await up.locator('.gw-holo').evaluate((e) => getComputedStyle(e).opacity))).toBeGreaterThan(0);
+    await up.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(up).toBeHidden();
   });
 
   test('no achievements yet: every one a silhouette, 0 / 11', async ({ page }) => {
@@ -735,16 +781,73 @@ test.describe('intro and empty', () => {
     }
   });
 
-  test('intro: "Which one are you?" shows the nine personas and leads to the address field', async ({ page }) => {
+  test('intro: "Which one are you?" fans out three sample cards and leads to the address field', async ({ page }) => {
     await open(page, '/');
+    await page.locator('.gw-fan').hover(); // the deck holds still under the pointer
     const pick = page.getByRole('region', { name: 'Which one are you?' });
-    const tiles = pick.getByRole('link');
-    await expect(tiles).toHaveCount(9);
-    await expect(tiles.nth(1)).toHaveAttribute('href', '/personas/validator');
-    await expect(tiles.nth(1)).toHaveAccessibleName("Validator: how it's picked");
+    await expect(pick.getByRole('button', { name: /^Sample card, / })).toHaveCount(3); // the two hidden ones don't count
+    for (const [name, mark] of [['Day-One Explorer', 'S1 · EPIC'], ['Realm Hopper', 'S1 · EPIC'], ['DeFi Pilot', 'S1 · RARE']]) {
+      const card = pick.getByRole('button', { name: `Sample card, ${name}: hold it up close` });
+      await expect(card).toContainText('SEASON 1 · SAMPLE');
+      await expect(card).toContainText(mark);
+    }
     await pick.getByRole('button', { name: 'Find your persona' }).click();
     await expect(page.getByLabel('Wallet address')).toBeFocused();
     expect(await overflowing(page)).toEqual([]);
+  });
+
+  test('intro: the deck goes through all nine personas, and a dot picks one', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' }); // the deck only turns with motion on
+    await open(page, '/');
+    const dots = page.getByRole('group', { name: 'Sample cards, one per persona' }).getByRole('button');
+    await expect(dots).toHaveCount(9);
+    await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true'); // Realm Hopper first
+    await expect(dots.nth(4)).toHaveAttribute('aria-current', 'true', { timeout: 8000 }); // then the next comes to the front
+    await page.getByRole('button', { name: 'Show the Builder card' }).click();
+    await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
+    const front = page.locator('.gw-fan-slot[data-place="front"]');
+    await expect(front.getByRole('button', { name: 'Sample card, Builder: hold it up close' })).toContainText('S1 · LEGENDARY');
+    await page.waitForTimeout(EVERY_MS + 500); // picked: the deck stays on it for a while
+    await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
+    await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true', { timeout: PICK_PAUSE_MS + EVERY_MS }); // then goes on
+  });
+
+  test('intro: previous / next and a swipe move the deck by hand; a line names the card in front', async ({ page }) => {
+    await open(page, '/');
+    const pick = page.getByRole('region', { name: 'Which one are you?' });
+    const pos = pick.locator('.gw-fan-pos');
+    await expect(pos).toHaveText('Realm Hopper · 4 / 9');
+    await pick.getByRole('button', { name: 'Next card' }).click();
+    await expect(pos).toHaveText('DeFi Pilot · 5 / 9');
+    await pick.getByRole('button', { name: 'Previous card' }).click();
+    await pick.getByRole('button', { name: 'Previous card' }).click();
+    await expect(pos).toHaveText('Day-One Explorer · 3 / 9');
+    // a swipe left on a touch screen brings the next card
+    const fan = pick.locator('.gw-fan');
+    const box = (await fan.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await fan.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, clientX: box.x + box.width * 0.7, clientY: y });
+    await fan.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, clientX: box.x + box.width * 0.3, clientY: y + 6 });
+    await expect(pos).toHaveText('Realm Hopper · 4 / 9');
+    await expect(pick.getByRole('button', { name: 'Show the Builder card' })).toHaveAttribute('title', 'Builder'); // a dot names its card on hover
+  });
+
+  test('intro: under reduced motion the deck still goes on, card by card', async ({ page }) => {
+    await open(page, '/'); // reduced motion (playwright.config)
+    const dots = page.getByRole('group', { name: 'Sample cards, one per persona' }).getByRole('button');
+    await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true');
+    await expect(dots.nth(4)).toHaveAttribute('aria-current', 'true', { timeout: EVERY_MS + 3000 });
+  });
+
+  test('intro: a sample card, marked as one, to hold up close', async ({ page }) => {
+    await open(page, '/');
+    const sample = page.getByRole('button', { name: 'Sample card, Realm Hopper: hold it up close' });
+    await expect(sample).toContainText('A sample. Yours is made from your season.');
+    await sample.click();
+    const up = page.getByRole('dialog', { name: 'Sample card' });
+    await expect(up).toContainText('Realm Hopper');
+    await page.keyboard.press('Escape');
+    await expect(up).toBeHidden();
   });
 
   test('intro validates the address and opens the recap', async ({ page }) => {

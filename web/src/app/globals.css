@@ -59,33 +59,64 @@ body { color: #F4F6FF; font-family: 'Archivo', system-ui, sans-serif; }
 /* Tilt.tsx */
 .gw-tilt { perspective: 900px; }
 .gw-tilt-touch { touch-action: pan-y; } /* a sideways drag tilts it; an up-down drag still scrolls */
-.gw-tilt-inner { position: relative; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 500ms cubic-bezier(.2,.8,.2,1); will-change: transform; }
-.gw-tilt[data-tilting] .gw-tilt-inner { transition: transform 80ms linear; }
-.gw-tilt-glare { position: absolute; inset: 0; opacity: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.42), rgba(255,255,255,0) 55%); transition: opacity 300ms; }
-.gw-tilt[data-tilting] .gw-tilt-glare { opacity: 1; }
-.gw-tilt-orbit .gw-tilt-glare { clip-path: circle(34.5% at 50% 50%); }
-.gw-tilt-badge .gw-tilt-glare { clip-path: circle(48% at 50% 50%); }
-.gw-tilt-rect .gw-tilt-glare { border-radius: 16px; }
+/* the springs in Tilt.tsx move every value, so nothing here transitions */
+.gw-tilt-inner { position: relative; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; will-change: transform; }
+/* the glare brightens toward the edges, where a real card catches the light */
+.gw-tilt-glare { position: absolute; inset: 0; opacity: var(--o, 0); pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(farthest-corner circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / calc(0.3 + var(--pc, 0) * 0.22)), rgb(255 255 255 / 0) 55%); }
+.gw-tilt-orbit :is(.gw-tilt-glare, .gw-holo) { clip-path: circle(34.5% at 50% 50%); }
+.gw-tilt-badge :is(.gw-tilt-glare, .gw-holo) { clip-path: circle(48% at 50% 50%); }
+.gw-tilt-rect :is(.gw-tilt-glare, .gw-holo) { border-radius: var(--tilt-r, 16px); }
+/* Rarity foils (Tilt holo): pixel textures, brightest where the light is, drifting against the tilt */
+.gw-holo { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; image-rendering: pixelated;
+  opacity: calc(var(--o, 0) * var(--holo-o, 0.5));
+  -webkit-mask-image: radial-gradient(farthest-corner circle at var(--gx, 50%) var(--gy, 50%), #000 8%, rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.15) 100%);
+  mask-image: radial-gradient(farthest-corner circle at var(--gx, 50%) var(--gy, 50%), #000 8%, rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.15) 100%); }
+/* rare: rainbow bands with hard edges behind 2px scanlines */
+.gw-holo-rare { --holo-o: 0.42;
+  background-image:
+    repeating-linear-gradient(90deg, rgb(5 10 36 / 0.6) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(115deg, #FF5FA2 0 4%, #FFD166 4% 8%, #5BD15B 8% 12%, #3DD6FF 12% 16%, #3D8BFF 16% 20%, #9B6BFF 20% 24%);
+  background-size: auto, 400% 400%;
+  background-position: 0 0, calc((50% - var(--bx, 50%)) * 2.6 + 50%) calc((50% - var(--by, 50%)) * 3.5 + 50%); }
+/* epic: two layers of pixel stars over a violet-to-cyan nebula, the near stars moving further */
+.gw-holo-epic { --holo-o: 0.5;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' shape-rendering='crispEdges' fill='%23fff'%3E%3Crect x='17' y='15' width='2' height='6'/%3E%3Crect x='15' y='17' width='6' height='2'/%3E%3Crect x='4' y='5' width='2' height='2'/%3E%3Crect x='33' y='29' width='2' height='2'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' shape-rendering='crispEdges' fill='%23D9CCFF'%3E%3Crect x='3' y='19' width='2' height='2' fill-opacity='.7'/%3E%3Crect x='20' y='6' width='2' height='2' fill-opacity='.5'/%3E%3Crect x='13' y='12' width='2' height='2' fill-opacity='.35'/%3E%3C/svg%3E"),
+    linear-gradient(125deg, rgb(107 77 255 / 0.55) 0%, rgb(61 214 255 / 0.5) 28%, rgb(255 95 208 / 0.5) 56%, rgb(107 77 255 / 0.55) 84%);
+  background-size: 40px 40px, 28px 28px, 300% 300%;
+  background-position:
+    calc(var(--tx, 0) * -22px) calc(var(--ty, 0) * -22px),
+    calc(var(--tx, 0) * 9px) calc(var(--ty, 0) * 9px),
+    calc((50% - var(--bx, 50%)) * 3 + 50%) calc((50% - var(--by, 50%)) * 3 + 50%); }
+/* legendary: gold glitter over a colour wheel turning around the light */
+.gw-holo-legendary { --holo-o: 0.62;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Crect x='2' y='3' width='2' height='2' fill='%23FFE9A8'/%3E%3Crect x='13' y='1' width='2' height='2' fill='%23fff' fill-opacity='.8'/%3E%3Crect x='19' y='9' width='2' height='2' fill='%23FFD166'/%3E%3Crect x='7' y='12' width='2' height='2' fill='%23FFB3D9' fill-opacity='.7'/%3E%3Crect x='15' y='17' width='2' height='2' fill='%23FFE9A8' fill-opacity='.6'/%3E%3Crect x='3' y='20' width='2' height='2' fill='%23FFD166' fill-opacity='.8'/%3E%3Crect x='21' y='21' width='2' height='2' fill='%23fff' fill-opacity='.5'/%3E%3C/svg%3E"),
+    conic-gradient(from calc(var(--tx, 0) * 120deg) at var(--gx, 50%) var(--gy, 50%), #FFD166, #FF8A3D, #FF5FA2, #9B6BFF, #3DD6FF, #5BD15B, #FFD166);
+  background-size: 24px 24px, cover;
+  background-position: calc(var(--tx, 0) * -16px) calc(var(--ty, 0) * -16px), center; }
+@media (prefers-reduced-motion: reduce) { .gw-holo { opacity: calc(var(--holo-o, 0.5) * 0.4); } }
 /* PixelFoil (pixel.tsx): a rainbow band, one badge pixel per cell, about 18 diagonals wide, sliding with --fx */
-.gw-foil { position: absolute; inset: 0; display: grid; opacity: 0; mix-blend-mode: screen; pointer-events: none; transition: opacity 300ms; }
-.gw-tilt[data-tilting] .gw-foil, .gw-foil-still { opacity: 0.55; }
+.gw-foil { position: absolute; inset: 0; display: grid; opacity: calc(var(--o, 0) * 0.55); mix-blend-mode: screen; pointer-events: none; }
+.gw-foil-still { opacity: 0.55; }
 .gw-foil .on {
   --band: calc(var(--fx, 0.5) * (var(--span, 46) + 12) - 6); /* --span: the art's diagonals (46 for a 24x24 badge) */
   --off: max(calc(var(--d) - var(--band)), calc(var(--band) - var(--d)));
   background: hsl(calc(var(--d) * 26deg + var(--fx, 0.5) * 140deg) 100% 64%);
   opacity: max(0, calc(1 - var(--off) / 9)); }
 /* Spotlight.tsx: card borders light up near the pointer, in the persona's colour (--spot) */
-.gw-spotlit :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item, .gw-pick-tile) { position: relative; }
-.gw-spotlit :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item, .gw-pick-tile)::before {
+.gw-spotlit :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item) { position: relative; }
+.gw-spotlit :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item)::before {
   content: ''; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 400ms;
   background: radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--spot, #8CBEFF) 92%, transparent), transparent 70%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-.gw-spotlit :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item, .gw-pick-tile)::after {
+.gw-spotlit :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item)::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 400ms;
   background: radial-gradient(360px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--spot, #3D8BFF) 9%, transparent), transparent 70%); }
-.gw-spotlit[data-spot] :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item, .gw-pick-tile)::before,
-.gw-spotlit[data-spot] :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item, .gw-pick-tile)::after { opacity: 1; }
-.gw-tilt-rect .gw-tilt-glare { border-radius: 16px; }
+.gw-spotlit[data-spot] :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item)::before,
+.gw-spotlit[data-spot] :is(.gw-card, .gw-stat, .gw-ach, .gw-persona-card, .gw-privacy-item)::after { opacity: 1; }
 
 .gw-stats { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 12px; }
 .gw-stat { padding: 18px 20px; border-radius: 18px; background: #10173A; border: 1px solid #2A3566; }
@@ -316,8 +347,11 @@ body { color: #F4F6FF; font-family: 'Archivo', system-ui, sans-serif; }
 .gw-ach-legendary { border-color: rgba(255,209,102,0.7); box-shadow: inset 0 0 0 1px rgba(255,209,102,0.25); }
 .gw-ach-epic { border-color: rgba(180,140,255,0.55); }
 .gw-ach-rare { border-color: rgba(90,162,255,0.45); }
-.gw-ach-tilt { flex: 1; min-width: 0; }
-.gw-ach-tilt .gw-tilt-inner { display: flex; align-items: center; gap: 14px; }
+/* a foil card's Tilt fills the whole card (its padding moves inside), so the light reaches the edges */
+.gw-ach-tilt { flex: 1; min-width: 0; align-self: stretch; margin: -14px -16px; --tilt-r: 15px; }
+.gw-ach-tilt .gw-tilt-inner { display: flex; align-items: center; gap: 14px; height: 100%; box-sizing: border-box; padding: 14px 16px; }
+.gw-ach-legendary:has(.gw-tilt[data-tilting]) { box-shadow: inset 0 0 0 1px rgba(255,209,102,0.4), 0 0 28px -6px rgba(255,209,102,0.55); }
+.gw-ach-epic:has(.gw-tilt[data-tilting]) { box-shadow: 0 0 24px -8px rgba(180,140,255,0.6); }
 /* the badge flips (Flip.tsx): the back says where the persona stands */
 .gw-flip { display: inline-block; perspective: 1200px; cursor: pointer; border-radius: 28px; outline: none; -webkit-tap-highlight-color: transparent; }
 .gw-flip:focus-visible { outline: 2px solid #7DB3FF; outline-offset: 6px; }
@@ -426,9 +460,31 @@ html:has(.gw-persona-modal:modal) { overflow: hidden; } /* the list behind doesn
 .gw-persona-bar > div { height: 100%; background: #3D8BFF; }
 
 /* ---------- share ---------- */
-.gw-share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: center; margin-top: 48px; padding: 32px; border-radius: 28px; background: #10173A; border: 1px solid #2A3566; }
+/* LiveCard.tsx: a trading card on the page, and held up close */
+.gw-live-card { display: block; padding: 0; border: 0; background: none; border-radius: 13px; cursor: zoom-in; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 18px 28px rgb(2 6 24 / 0.6)); }
+.gw-live-card:focus-visible { outline: 2px solid #7DB3FF; outline-offset: 6px; }
+.gw-cardpop { box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px 16px; border: 0; background: transparent; color: #F4F6FF; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.gw-cardpop::backdrop { background: rgb(5 10 36 / 0.82); backdrop-filter: blur(6px); animation: gwFadeIn 300ms ease both; }
+.gw-cardpop[data-closing]::backdrop { animation: gwFadeOut 340ms ease both; }
+.gw-cardpop-stage { filter: drop-shadow(0 30px 50px rgb(2 6 24 / 0.7)); }
+.gw-cardpop-stage .gw-flip { border-radius: 0; }
+.gw-cardpop-close { position: absolute; top: 16px; right: 16px; }
+.gw-cardpop-hint { margin: 0; font-size: 13px; color: #A3AED6; text-align: center; transition: opacity 200ms; }
+.gw-cardpop[data-closing] .gw-cardpop-hint, .gw-cardpop[data-closing] .gw-cardpop-close { opacity: 0; }
+html:has(.gw-cardpop[open]) { overflow: hidden; }
+@keyframes gwFadeIn { from { opacity: 0; } }
+@keyframes gwFadeOut { to { opacity: 0; } }
+.gw-share { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 48px; padding: 32px; border-radius: 28px; background: #10173A; border: 1px solid #2A3566; }
 .gw-share-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .gw-og-preview { width: 100%; height: auto; border-radius: 16px; border: 1px solid #2A3566; display: block; }
+/* the share section's left column: the card, and under it the link preview at the card's width */
+.gw-share-visual { width: 280px; display: flex; flex-direction: column; gap: 18px; }
+.gw-share-label { display: block; margin-top: 22px; font: 400 11px 'Silkscreen', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8A95C2; }
+.gw-share-label + .gw-share-actions { margin-top: 10px; }
+.gw-og-small { margin: 0; }
+.gw-og-small .gw-og-preview { border-radius: 10px; }
+.gw-og-small figcaption { margin-top: 8px; }
 
 /* ---------- controls ---------- */
 .gw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid #2A3566; background: #0B1131;
@@ -459,11 +515,38 @@ html:has(.gw-persona-modal:modal) { overflow: hidden; } /* the list behind doesn
 }
 .gw-pick { padding: 24px; border-radius: 26px; background: rgba(16,23,58,0.72); border: 1px solid #26305A; }
 .gw-pick-lede { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #A3AED6; }
-.gw-pick-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.gw-pick-grid li { display: flex; } /* tiles in a row share the tallest one's height */
-.gw-pick-tile { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 12px; border-radius: 18px; border: 1px solid var(--pe); background: linear-gradient(170deg, var(--pd), #0B1131 85%); color: #E3E8FA; text-decoration: none; font-size: 12px; font-weight: 700; text-align: center; transition: transform 200ms, border-color 200ms; }
-.gw-pick-tile:hover, .gw-pick-tile:focus-visible { border-color: var(--ph); color: #FFFFFF; }
-.gw-pick-tile:focus-visible { outline: 2px solid #7DB3FF; outline-offset: 2px; }
+/* the deck of sample cards (PersonaPick): three fanned out, one coming in and one going out hidden; a hover spreads them */
+.gw-fan { position: relative; margin-top: 20px; perspective: 1000px; }
+.gw-fan-slot { position: absolute; left: 50%; top: 12px; transform: translateX(-50%) translateX(calc(var(--dx) * var(--spread))) rotate(var(--rot)) scale(var(--s, 1)); transform-origin: 50% 90%; transform-style: preserve-3d;
+  transition: transform 650ms cubic-bezier(.2,.8,.2,1), opacity 450ms; }
+.gw-fan-slot[data-place="off"] { opacity: 0; pointer-events: none; }
+/* a card coming to the front spins once round, its back showing half way */
+.gw-fan-flip { display: grid; transform-style: preserve-3d; }
+.gw-fan-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.gw-fan-back { transform: rotateY(180deg); pointer-events: none; }
+.gw-fan-back > div { border-radius: 13px; }
+.gw-fan-slot[data-place="front"] .gw-fan-flip { animation: gwDeal 1150ms cubic-bezier(.45,.05,.25,1) both; }
+@keyframes gwDeal { from { transform: rotateY(-360deg); } }
+@media (prefers-reduced-motion: reduce) { .gw-fan-slot { transition: none; } } /* the cards change in place */
+.gw-fan-slot[data-place="side"] .gw-live-card { filter: drop-shadow(0 12px 20px rgb(2 6 24 / 0.6)) brightness(0.82); }
+.gw-fan:hover .gw-fan-slot:not([data-place="off"]) { transform: translateX(-50%) translateX(calc(var(--dx) * var(--spread) * 1.25)) rotate(calc(var(--rot) * 1.25)); }
+.gw-fan-slot:has(.gw-live-card:hover, .gw-live-card:focus-visible) { z-index: 4 !important; }
+.gw-fan-slot:has(.gw-live-card:hover) .gw-live-card { filter: drop-shadow(0 18px 28px rgb(2 6 24 / 0.6)); }
+/* nine pixel dots, one per persona, in its colour; the front card's is lit */
+.gw-fan-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+.gw-fan-dot { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.gw-fan-dot::before { content: ''; width: 10px; height: 10px; background: var(--ph); opacity: 0.35; transition: opacity 200ms, transform 200ms; }
+.gw-fan-dot:hover::before { opacity: 0.7; }
+.gw-fan-dot[aria-current]::before { opacity: 1; transform: scale(1.5); box-shadow: 0 0 0 2px #0A1030, 0 0 0 3px var(--ph); }
+.gw-fan-dot:focus-visible { outline: 2px solid #7DB3FF; outline-offset: 1px; border-radius: 4px; }
+@media (pointer: coarse) { .gw-fan-dots { gap: 0; } .gw-fan-dot { width: 32px; height: 32px; } } /* a finger's worth each */
+/* previous / next, over the edges of the deck */
+.gw-fan-arrow { position: absolute; top: 50%; z-index: 5; width: 44px; height: 44px; margin-top: -22px; padding: 0; display: grid; place-items: center; border-radius: 12px; border: 1px solid #2F3B73; background: rgb(10 16 48 / 0.82); cursor: pointer; transition: border-color 200ms, background 200ms; }
+.gw-fan-arrow:hover { border-color: #7DB3FF; background: rgb(16 23 58 / 0.95); }
+.gw-fan-arrow:focus-visible { outline: 2px solid #7DB3FF; outline-offset: 2px; }
+.gw-fan-prev { left: -4px; } .gw-fan-next { right: -4px; }
+/* the card in front, by name */
+.gw-fan-pos { margin: 6px 0 0; text-align: center; font-size: 13px; color: #C9D3F5; font-variant-numeric: tabular-nums; }
 /* "Find your persona": a holographic border like the badges' foil, sliding on hover, with an arrow to the form */
 .gw-pick-cta { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 54px; margin-top: 16px; border: 2px solid transparent; border-radius: 16px; color: #F4F6FF; font: 800 16px 'Archivo', system-ui, sans-serif; cursor: pointer;
   background: linear-gradient(#141D4A, #10173A) padding-box, linear-gradient(90deg, #FF5FA2, #FFD166, #5BD15B, #3D8BFF, #9B6BFF, #FF5FA2) border-box;
@@ -519,6 +602,7 @@ html:has(.gw-persona-modal:modal) { overflow: hidden; } /* the list behind doesn
   .gw-hero-badge { order: -1; }
   .gw-span-5, .gw-span-6, .gw-span-7, .gw-span-12 { grid-column: span 12; }
   .gw-realms, .gw-share, .gw-persona-list, .gw-clock { grid-template-columns: 1fr; }
+  .gw-share-visual { justify-self: center; }
   .gw-card { padding: 22px; }
   .gw-share { padding: 22px; }
   .gw-intro, .gw-empty { padding-top: 40px; }

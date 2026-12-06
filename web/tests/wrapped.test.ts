@@ -616,6 +616,7 @@ describe('rarity and the trading card', () => {
     expect(text).not.toContain('312'); // the exact arrival order
     expect(vm.stats.map((s) => s.value)).toEqual(['1,284', '34', 'Day 22']);
     expect(vm.rankNote).toBe('Top 6% of Realm Hoppers');
+    expect([vm.seasonCode, vm.rarity]).toEqual(['S1', 'epic']); // Realm Hopper: 4.5% of addresses
     expect(vm.achievements.map((a) => `${a.id}:${a.rarity}`)).toEqual(['early:common', 'pioneer:epic', 'streak:common', 'triple-threat:epic']);
   });
 });
