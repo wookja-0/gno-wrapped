@@ -4,3 +4,6 @@
 	encode zstd gzip
 	reverse_proxy web:3000
 }
+
+# Other sites on this server, kept on the server (deploy/sites/, not in this repo)
+import /etc/caddy/sites/*.caddy

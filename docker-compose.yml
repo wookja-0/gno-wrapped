@@ -41,8 +41,10 @@ services:
       - "8080:8080"
     environment:
       DATA_DIR: /data/out
+      STATS_FILE: /data/stats/stats.json # per-day visit totals (api/stats.go)
     volumes:
       - ./data/out:/data/out:ro
+      - ./data/stats:/data/stats
     restart: unless-stopped
 
   # Frontend on http://localhost:3000 (production build). Reads data only through the api.

@@ -5,6 +5,7 @@
 //	GET /v1/{season}/season      the whole chain's season (/season page)
 //	GET /v1/{season}/{address}/days/{date}   that day's first txs (the recap calendar's day list)
 //	GET /healthz
+//	/internal/...  visit counting (stats.go)
 //
 // It reads DATA_DIR/<season>/<xx>.json shards written by the batch and reloads a shard when the
 // file changes, so a batch rebuild is picked up without a restart.
@@ -25,9 +26,14 @@ func main() {
 	// One line per event on stdout: `docker compose logs -f api`.
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, nil)))
 	addr, dir := env("LISTEN_ADDR", ":8080"), env("DATA_DIR", "../data/out")
+	st, counts := newStore(dir), newStats(os.Getenv("STATS_FILE"))
+	counts.country = countryLookup(os.Getenv("GEOIP_DB"))
+	mux := http.NewServeMux()
+	mux.Handle("/", newHandler(st))
+	counts.routes(mux, st)
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           accessLog(newHandler(newStore(dir))),
+		Handler:           accessLog(mux, counts.request),
 		ReadHeaderTimeout: 5 * time.Second,
 		WriteTimeout:      10 * time.Second,
 	}
@@ -41,8 +47,14 @@ func main() {
 			os.Exit(1)
 		}
 	}()
+	go func() {
+		for range time.Tick(30 * time.Second) {
+			counts.flush()
+		}
+	}()
 	<-ctx.Done()
 	slog.Info("shutting down")
+	defer counts.flush()
 	shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(shutdown)

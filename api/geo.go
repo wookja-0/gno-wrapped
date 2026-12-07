@@ -1,0 +1,34 @@
+package main
+
+import (
+	"log/slog"
+	"net/netip"
+
+	"github.com/oschwald/maxminddb-golang/v2"
+)
+
+// countryLookup maps an IP to its ISO country code ("" when unknown) from a country database in
+// MaxMind's format: the image ships DB-IP's IP to Country Lite (CC BY 4.0, https://db-ip.com).
+// The IP is looked up and dropped; only the country's visitor count is kept (stats.go).
+func countryLookup(path string) func(ip string) string {
+	none := func(string) string { return "" }
+	if path == "" {
+		return none
+	}
+	db, err := maxminddb.Open(path)
+	if err != nil {
+		slog.Warn("no country database, countries stay unknown", "path", path, "err", err)
+		return none
+	}
+	return func(ip string) string {
+		addr, err := netip.ParseAddr(ip)
+		if err != nil {
+			return ""
+		}
+		var code string
+		if db.Lookup(addr.Unmap()).DecodePath(&code, "country", "iso_code") != nil {
+			return ""
+		}
+		return code
+	}
+}

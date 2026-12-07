@@ -18,3 +18,4 @@ out/
 .vercel
 
 .DS_Store
+/deploy/sites/

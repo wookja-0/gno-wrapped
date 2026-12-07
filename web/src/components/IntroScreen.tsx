@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { CONFIG } from '@/lib/config';
+import { track } from '@/lib/track';
 import { adenaOutcome, ADDRESS_RE, fmtShort, parseAddresses, WALLETS_MAX, walletEnv, walletsHref, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
 import Link from 'next/link';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
@@ -72,8 +73,10 @@ export function IntroScreen() {
       if (got === 'no-account') return setHelp({ kind: 'no-account', env });
       if (got !== 'connected') return setErr(fail[got]);
       const a = res.data?.address?.toLowerCase();
-      if (a && ADDRESS_RE.test(a)) open(a);
-      else setErr(c.errAdenaRead);
+      if (a && ADDRESS_RE.test(a)) {
+        track('adena');
+        open(a);
+      } else setErr(c.errAdenaRead);
     } catch {
       setErr(c.errAdenaRead);
     }

@@ -39,8 +39,11 @@ services:
     image: ${IMAGE_REPO:-ghcr.io/wookja-0/gno-wrapped}-api:${IMAGE_TAG:-latest}
     environment:
       DATA_DIR: /data/out
+      STATS_FILE: /data/stats/stats.json # per-day visit totals (api/stats.go)
+      GIT_SHA: ${IMAGE_TAG:-}
     volumes:
       - ../data/out:/data/out:ro
+      - ../data/stats:/data/stats
     mem_limit: 256m
     restart: unless-stopped
     logging: *logging
@@ -64,6 +67,7 @@ services:
       DOMAIN: ${DOMAIN:?set DOMAIN in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro # the server's own site blocks (gitignored)
       - caddy_data:/data # certificates: keep them, Let's Encrypt rate-limits re-issuing
       - caddy_config:/config
     depends_on: [web]
