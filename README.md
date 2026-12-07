@@ -147,6 +147,12 @@ transaction. The batch only ever queries by height range.
 The site's `/privacy` page tells visitors the same in plain words, in English and Korean. It sets no
 cookies and loads no third-party scripts; the browser talks only to the site itself.
 
+Visits are counted on the server as per-day totals only (`api/stats.go`):
+pages, the referring site, phone or computer, browser language, country (DB-IP's IP to Country Lite,
+CC BY 4.0, [db-ip.com](https://db-ip.com)) and a few buttons (share, save, Adena, story). A visitor is
+recognized within one day by a hash salted with a random value that lives in memory for that day; no IP
+address, wallet address or user agent is stored. The totals are kept in a file on the server.
+
 All data is public on-chain data. Share links still never carry the address:
 
 - Each address gets a random share ID (`/s1/s/<id>`). IDs are random, not derived from the address,
@@ -193,9 +199,14 @@ Any public tx-indexer for `gnoland-1` works: the batch only asks for fields in t
 | --- | --- | --- |
 | `DATA_DIR` | `../data/out` | batch output |
 | `LISTEN_ADDR` | `:8080` | |
+| `STATS_FILE` | (memory only) | where the per-day visit totals are saved (`/data/stats/stats.json` in compose) |
+| `GEOIP_DB` | (no countries) | country database in MaxMind format; the image ships DB-IP's IP to Country Lite |
 
 Endpoints: `GET /v1/{season}/{address}`, `/v1/{season}/share/{id}`, `/v1/{season}/personas`,
 `/v1/{season}/season`, `/v1/{season}/{address}/days/{date}`, `/v1/{season}`, `/healthz`. Logs one line per request (`docker compose logs -f api`).
+Visit counting (`api/stats.go`): `POST /internal/hit` from the web's proxy and `POST /internal/event`
+from its `/api/e`. Caddy proxies only the web, so `/internal` is reachable only on the Docker network,
+and it isn't logged.
 
 **web**
 

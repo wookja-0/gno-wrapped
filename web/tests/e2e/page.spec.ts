@@ -995,8 +995,9 @@ test.describe('privacy', () => {
     await page.locator('footer').getByRole('link', { name: 'Privacy' }).click();
     await expect(page).toHaveURL('/privacy');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('What Gno Wrapped knows about you');
-    await expect(page.locator('.gw-privacy-item')).toHaveCount(7);
+    await expect(page.locator('.gw-privacy-item')).toHaveCount(8);
     await expect(page.getByRole('region', { name: 'Server logs' })).toContainText('your IP address');
+    await expect(page.getByRole('region', { name: 'Visit counts' })).toContainText('Only the totals are kept: no IP address, wallet address');
     await expect(page.getByRole('link', { name: 'Open an issue' })).toHaveAttribute('href', 'https://github.com/wookja-0/gno-wrapped/issues');
   });
 

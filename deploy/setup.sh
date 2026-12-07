@@ -34,7 +34,7 @@ fi
 
 # --- repo, data, settings
 [ -d "$DIR/.git" ] || git clone -q "$REPO" "$DIR"
-install -d -o 65532 -g 65532 "$DIR/data" "$DIR/data/out" # out/ too: the api mounts it, and Docker would create it as root
+install -d -o 65532 -g 65532 "$DIR/data" "$DIR/data/out" "$DIR/data/stats" # the api mounts out/ and stats/; Docker would create them as root
 if [ ! -f "$DIR/.env" ]; then
   cat >"$DIR/.env" <<'ENV'
 # Public hostname (its A record points here); Caddy gets its certificate from Let's Encrypt

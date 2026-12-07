@@ -28,6 +28,7 @@ import { WalletForm } from './WalletForm';
 import { useCopy } from './useLocale';
 import { useHydrated } from './useReducedMotion';
 import { CONFIG } from '@/lib/config';
+import { track } from '@/lib/track';
 import { Card, CountUp, DataErrorBanner, EXT, ExtLink, Footer, Icon, Nav, PathText, Reveal, SlashWrap, Starfield } from './web';
 
 const ORANGE = '#FF8A3D';
@@ -81,6 +82,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
       a.href = await toPng(node, { width: 1080, height: frame === 'card' ? 1350 : 1920, pixelRatio: 1, cacheBust: true });
       a.download = frame === 'card' ? downloadFilename(data).replace(/\.png$/, '-card.png') : downloadFilename(data);
       a.click();
+      track(frame === 'card' ? 'card' : 'image');
       flash(c.saved(a.download));
     } catch (e) {
       console.error('[Gno Wrapped] download failed', e);
@@ -142,7 +144,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
             )}
             {season && (
               <Reveal delay={420}>
-                <button type="button" className="gw-btn gw-btn-primary gw-story-play" onClick={() => setStory(true)}>
+                <button type="button" className="gw-btn gw-btn-primary gw-story-play" onClick={() => { setStory(true); track('story'); }}>
                   {c.playStory(shared)}
                 </button>
               </Reveal>
@@ -478,7 +480,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
               <p className="gw-lede">{season ? c.sharedLede(season) : ''}</p>
               <div className="gw-share-actions">
                 <Link className="gw-btn gw-btn-primary" href="/">{c.unwrapOwn}</Link>
-                <button type="button" className="gw-btn" onClick={() => copy(window.location.href, c.linkCopied)}>
+                <button type="button" className="gw-btn" onClick={() => { copy(window.location.href, c.linkCopied); track('copy'); }}>
                   <Icon d={LINK} size={16} /> {c.copyLink}
                 </button>
               </div>
@@ -505,13 +507,13 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
               <p className="gw-lede">{persona.title} · {c.transactions(data.txCount)}</p>
               <span className="gw-share-label">{c.shareGroup}</span>
               <div className="gw-share-actions">
-                <a className="gw-btn gw-btn-x" href={season ? xIntentUrl(data, c.sharePost) : undefined} target="_blank" rel="noopener">
+                <a className="gw-btn gw-btn-x" href={season ? xIntentUrl(data, c.sharePost) : undefined} target="_blank" rel="noopener" onClick={() => track('x')}>
                   <XIcon size={16} /> {c.shareToX}
                 </a>
-                <button type="button" className="gw-btn gw-btn-discord" onClick={() => copy(c.sharePost(data), c.copied)}>
+                <button type="button" className="gw-btn gw-btn-discord" onClick={() => { copy(c.sharePost(data), c.copied); track('discord'); }}>
                   <DiscordIcon size={18} /> {c.copyDiscord}
                 </button>
-                <button type="button" className="gw-btn" onClick={() => copy(link, c.linkCopied)}>
+                <button type="button" className="gw-btn" onClick={() => { copy(link, c.linkCopied); track('copy'); }}>
                   <Icon d={LINK} size={16} /> {c.copyLink}
                 </button>
               </div>

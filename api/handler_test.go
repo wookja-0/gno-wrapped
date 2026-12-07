@@ -109,7 +109,7 @@ func TestAccessLog(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
 	defer slog.SetDefault(prev)
 
-	h = accessLog(h)
+	h = accessLog(h, nil)
 	get(h, "/v1/s1/"+addr)
 	get(h, "/v1/s1/not-an-address")
 	get(h, "/healthz")
