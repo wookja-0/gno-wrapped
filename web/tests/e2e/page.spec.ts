@@ -975,13 +975,13 @@ test.describe('demo yearbook', () => {
     });
     await page.goto(`/s1/${UNKNOWN}`);
     const demo = page.getByRole('region', { name: 'Try signing the yearbook' });
-    await demo.getByLabel('Your line (optional)').fill('hello from a judge');
+    await demo.getByLabel('Your line (optional)').fill('hello from the tavern');
     await demo.getByRole('button', { name: 'Sign the demo with Adena' }).click();
     await expect(demo).toContainText('Signed the demo yearbook.');
-    await expect(demo.getByRole('link', { name: 'See it on gnoweb' })).toHaveAttribute('href', /\/wrapped:demo\/g1visitorq+$/);
+    await expect(demo.getByRole('link', { name: 'See it on gnoweb' })).toHaveAttribute('href', /\/wrapped\/v2:demo\/g1visitorq+$/);
     const tx = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; args: string[] } }[]; networkInfo: { chainId: string } } }).adenaTx);
     expect(tx.networkInfo.chainId).toBe('onyx-1');
-    expect(tx.messages[0].value).toMatchObject({ func: 'SignDemo', args: ['hello from a judge'] });
+    expect(tx.messages[0].value).toMatchObject({ func: 'SignDemo', args: ['hello from the tavern'] });
   });
 });
 
@@ -996,7 +996,7 @@ test.describe('yearbook', () => {
     await card(page).getByLabel('Your line (optional)').fill('hello, season one');
     await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
     await expect(card(page)).toContainText('Signed on chain as Realm Hopper.');
-    await expect(card(page).getByRole('link', { name: 'See it on gnoweb' })).toHaveAttribute('href', new RegExp(`/wrapped:s1/${ADDR}$`));
+    await expect(card(page).getByRole('link', { name: 'See it on gnoweb' })).toHaveAttribute('href', new RegExp(`/wrapped/v2:s1/${ADDR}$`));
     const tx = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; caller: string; args: string[] } }[]; networkInfo: { chainId: string } } }).adenaTx);
     expect(tx.networkInfo.chainId).toBe('onyx-1');
     expect(tx.messages[0].value).toMatchObject({ func: 'Sign', caller: ADDR });
