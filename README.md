@@ -15,7 +15,7 @@ recap, so other realms can read them back.
 **[Open the app](https://realmwrapped.wookjin.cloud)** ·
 **[The yearbook on gnoweb](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v2)** ·
 **Demo video (coming)** ·
-[Is it real?](#is-it-real) ·
+[Check it on chain](#check-it-on-chain) ·
 [Security model](#security-model)
 
 ![A recap: the season persona Realm Hopper with its pixel badge, its rank among Realm Hoppers, and the first headline cards](docs/screenshots/recap.png)
@@ -26,8 +26,8 @@ before it ([what was built when](#built-during-gnome-tavern)).
 
 ## Contents
 
-- [Try it in three minutes](#try-it-in-three-minutes)
-- [Is it real?](#is-it-real)
+- [From a recap to a signature](#from-a-recap-to-a-signature)
+- [Check it on chain](#check-it-on-chain)
 - [What it is](#what-it-is)
 - [How it works](#how-it-works)
 - [The yearbook realm](#the-yearbook-realm)
@@ -39,9 +39,9 @@ before it ([what was built when](#built-during-gnome-tavern)).
 - [Built during Gnome Tavern](#built-during-gnome-tavern)
 - [Run it yourself](#run-it-yourself)
 
-## Try it in three minutes
+## From a recap to a signature
 
-No wallet needed for the first two.
+The first two steps need no wallet; the whole path takes a few minutes.
 
 1. **[A shared recap](https://realmwrapped.wookjin.cloud/s1/s/eev8shll133d)**: a real Season 1 recap,
    as a share link shows it (no address in it). Press **Play your story** for the full-screen version.
@@ -64,9 +64,9 @@ No wallet needed for the first two.
   </tr>
 </table>
 
-## Is it real?
+## Check it on chain
 
-| Claim | Check it yourself |
+| What we say | Where to see it |
 |---|---|
 | The yearbook runs on Onyx | [gnoweb](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v2): the **Source** tab is [`gno/r/wrapped/v2`](gno/r/wrapped/v2). |
 | The package passed the chain's automated package checks | [gpas](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/nym-realmwrapped001/wrapped/v2) lists it as `passed`. |
@@ -177,7 +177,7 @@ v2 keeps v1's calls and leaf, so the Season 1 root carried over unchanged.
 
 ## Security model
 
-| Threat | What stops it |
+| Attack | Why it fails |
 |---|---|
 | Signing with someone else's recap | The leaf is built from `cur.Previous().Address()`; a proof only verifies for the address in its leaf. |
 | Claiming a better persona or more achievements | They are part of the leaf; any change breaks the proof. |
@@ -194,7 +194,7 @@ coins (the realm holds none).
 batch in this repo, and posted by the admin. You can check your own leaf and proof against the on-chain
 root, and the batch is open source, but rebuilding the whole root takes the same data cut-off.
 
-**Honest limits.**
+**What it doesn't do (yet).**
 
 - The `demo` season is open by design: anyone can sign it from as many addresses as they like, each
   paying its own storage deposit.
