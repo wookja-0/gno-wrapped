@@ -51,4 +51,4 @@ Tests that need real batch output (`data/out`) skip themselves when it isn't the
 
 ## Reporting a problem
 
-Bugs and ideas: [open an issue](https://github.com/wookja-0/gno-wrapped/issues).
+Bugs and ideas: [open an issue](https://github.com/wookja-0/realm-wrapped/issues).
