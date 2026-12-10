@@ -34,6 +34,7 @@ type realmReach struct {
 	Path      string `json:"path"`
 	Addresses int    `json:"addresses"` // distinct callers
 	Calls     int    `json:"calls"`
+	TopFunc   string `json:"topFunc,omitempty"` // the function called most, across all callers
 }
 
 const seasonTopRealms = 5
@@ -44,6 +45,7 @@ func (d *dataset) seasonStats(asOf string, final bool) seasonStats {
 	var gas int64
 	deployed := map[string]bool{}
 	reach := map[string]*realmReach{}
+	fnCalls := map[string]map[string]int{} // realm path → function → calls
 	for _, a := range d.accs {
 		s.Swaps += a.swaps
 		gas += a.gasUgnot
@@ -61,8 +63,12 @@ func (d *dataset) seasonStats(asOf string, final bool) seasonStats {
 				reach[path] = r
 			}
 			r.Addresses++
-			for _, n := range fns {
+			if fnCalls[path] == nil {
+				fnCalls[path] = map[string]int{}
+			}
+			for fn, n := range fns {
 				r.Calls += n
+				fnCalls[path][fn] += n
 			}
 		}
 	}
@@ -85,5 +91,13 @@ func (d *dataset) seasonStats(asOf string, final bool) seasonStats {
 		return strings.Compare(a.Path, b.Path) < 0
 	})
 	s.TopRealms = s.TopRealms[:min(seasonTopRealms, len(s.TopRealms))]
+	for i := range s.TopRealms {
+		r := &s.TopRealms[i]
+		for fn, n := range fnCalls[r.Path] {
+			if best := fnCalls[r.Path][r.TopFunc]; r.TopFunc == "" || n > best || (n == best && fn < r.TopFunc) {
+				r.TopFunc = fn
+			}
+		}
+	}
 	return s
 }
