@@ -1030,6 +1030,33 @@ test.describe('privacy', () => {
   });
 });
 
+test.describe('other languages', () => {
+  for (const locale of ['ko-KR', 'ja-JP', 'zh-CN', 'es-MX']) {
+    test(`a ${locale} browser still starts in English`, async ({ browser }) => {
+      const ctx = await browser.newContext({ locale });
+      const page = await ctx.newPage();
+      await open(page, '/');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(page.getByRole('button', { name: 'Unwrap', exact: true })).toBeVisible();
+      await ctx.close();
+    });
+  }
+  test('the menu lists the five languages and a pick is remembered', async ({ page }) => {
+    await open(page, '/');
+    await page.getByRole('button', { name: 'Language: English' }).click();
+    const menu = page.getByRole('list', { name: 'Language' });
+    await expect(menu.getByRole('button')).toHaveText(['EnglishEN', '한국어KO', '日本語JA', '中文ZH', 'EspañolES']);
+    await menu.getByRole('button', { name: 'Español' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await page.reload();
+    await page.locator('[data-hydrated], main').first().waitFor();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await page.getByRole('button', { name: /: Español$/ }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('list', { name: /./ }).filter({ has: page.getByRole('button', { name: '日本語' }) })).toHaveCount(0);
+  });
+});
+
 test.describe('a persona in detail', () => {
   test('from /personas: its own page, with its card from the set; next and previous move along', async ({ page }) => {
     await page.goto('/personas');
