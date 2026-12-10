@@ -978,10 +978,22 @@ a.gw-acct:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
   .gw-stats[data-n="5"] > * { grid-column: auto; }
   .gw-stats[data-n="5"] > :first-child { grid-column: 1 / -1; }
 }
-.gw-stat { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 150px; padding: 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.gw-stat { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px 22px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .gw-stat-value { font-size: clamp(30px, 3.2vw, 42px); letter-spacing: -0.035em; }
 .gw-stat-long { font-size: clamp(24px, 2.4vw, 30px); }
-.gw-stat-label { font-size: 16px; font-weight: 700; color: var(--ink); }
+@media (max-width: 600px) { .gw-stats .gw-stat-long { font-size: 22px; white-space: normal; } } /* two narrow columns: a long value may take two lines */
+.gw-stat-label { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+/* a stat card: icon and label, the number, a line of context, and its small chart at the foot */
+.gw-stat-head { display: flex; align-items: center; gap: 10px; }
+.gw-stat-head .gw-sicon { margin: 0; }
+.gw-stat-body { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; min-height: 52px; } /* the chart drops under the number when the card is narrow */
+.gw-stat-body .gw-stat-value { flex: 0 1 auto; min-width: 0; }
+.gw-stat-body .gw-mini { flex: 1 1 120px; min-width: 0; max-width: 60%; margin-left: auto; }
+.gw-stat-body .gw-mini-bars { height: 40px; }
+.gw-stat-body .gw-mini-track { align-self: center; margin: 0; }
+.gw-stat .gw-stat-note { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.gw-stats > .gw-stat:nth-child(1) .gw-stat-note { color: rgba(255,255,255,0.85); border-color: rgba(255,255,255,0.25); }
+.gw-stats > .gw-stat:nth-child(1) .gw-stat-label { color: rgba(255,255,255,0.9); }
 .gw-stat:nth-child(1) { border: 0; color: #fff; background: radial-gradient(80% 80% at 100% 0%, rgba(255,255,255,0.3), transparent 60%), linear-gradient(150deg, #8B74FF 0%, #6E56F0 55%, #13A2E2 120%); box-shadow: 0 26px 50px -26px rgba(110,86,240,0.6); }
 .gw-stat:nth-child(1) .gw-stat-label { color: #fff; }
 .gw-stat:nth-child(2) .gw-stat-value { color: var(--c-coral); }
