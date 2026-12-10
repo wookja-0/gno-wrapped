@@ -16,6 +16,7 @@ import { SeasonCountdown } from './SeasonCountdown';
 import { useCopy } from './useLocale';
 import { useHydrated } from './useReducedMotion';
 import { Backdrop, Footer, Icon, Nav, WALLET } from './web';
+import { DemoSign } from './DemoSign';
 
 interface AdenaProvider {
   AddEstablish(name: string): Promise<AdenaResponse>;
@@ -153,6 +154,7 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
         {data.season && <TopRealms season={data.season} />}
         {data.personas && <Crowd season={data.season} personas={data.personas} />}
         {data.yearbook}
+        <div className="gw-hs gw-demo-home"><DemoSign /></div>
         <HowCard />
         <Closing onAction={toForm} />
       </main>

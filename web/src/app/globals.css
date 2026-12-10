@@ -1059,3 +1059,9 @@ a.gw-acct:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
 /* a card opens with its number's icon, where a label used to sit */
 .gw-card > .gw-sicon:first-child { margin-bottom: 14px; }
+
+/* the demo yearbook signature: on the home page under the yearbook line, and on the no-activity screen */
+.gw-demo-home { max-width: 760px; margin-left: auto; margin-right: auto; }
+.gw-demo-home .gw-demo { margin: 0; }
+.gw-empty-demo { width: 100%; max-width: 760px; margin-top: 40px; text-align: left; }
+.gw-ybline + .gw-demo-home { margin-top: 20px; } /* right under the signature count it belongs to */

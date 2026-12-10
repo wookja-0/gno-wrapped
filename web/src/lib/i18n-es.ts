@@ -195,6 +195,8 @@ export const es: Copy = {
     ? ['Nadie ha firmado todavía el anuario de la Temporada 1. La primera línea puede ser la tuya.', '', '']
     : ['El anuario de la Temporada 1 se ha firmado ', fmt(x), x === 1 ? ' vez, verificada on-chain.' : ' veces, cada una verificada on-chain.'],
   ybOpenRealm: 'Ver el anuario en gnoweb',
+  demoTitle: 'Prueba a firmar el anuario', demoSign: 'Firmar la demo con Adena', demoSigned: 'Firmaste el anuario de demostración.',
+  demoLede: '¿Sin actividad en la Temporada 1? El anuario tiene una temporada de demostración abierta: fírmala con cualquier dirección de Adena y mira cómo el mismo realm deja tu línea en la cadena.',
   howTitle: 'Tu temporada, y después tu firma',
   howText: 'Abre tu resumen con tu actividad real en la mainnet, compártelo sin tu dirección y firma el anuario. La cadena verifica tu perfil antes de aceptar tu línea.',
   closeTitle: 'Una temporada la hacen quienes estuvieron ahí.',
