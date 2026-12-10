@@ -55,12 +55,12 @@ export function DailyChart({ label, values, season, dataAsOf, unit }: {
             {days.map((d, i) => (
               <div key={d.date} data-i={i} className={`gw-daily-slot ${active === i ? 'gw-daily-active' : ''}`}>
                 {!d.future && d.value > 0 && (
-                  <div className="gw-daily-bar" style={{ height: `${Math.max(2, (d.value / max) * 100)}%`, background: i === peak ? '#FF8A3D' : '#3D8BFF' }} />
+                  <div className="gw-daily-bar" style={{ height: `${Math.max(2, (d.value / max) * 100)}%`, background: i === peak ? 'var(--c-coral)' : 'var(--accent)' }} />
                 )}
               </div>
             ))}
           </div>
-          <div style={{ height: 2, background: '#2A3566' }} />
+          <div style={{ height: 2, background: 'var(--line)' }} />
           <div className="gw-axis gw-mono" style={{ fontSize: 11 }}>
             <span>{c.short_(season.start)}</span><span>{c.short_(season.end)}</span>
           </div>

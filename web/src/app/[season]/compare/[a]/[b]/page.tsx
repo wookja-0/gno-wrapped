@@ -15,7 +15,7 @@ async function shared(season: string, id: string) {
 }
 
 export const metadata: Metadata = {
-  title: 'Two recaps, side by side · Gno Wrapped',
+  title: 'Two recaps, side by side · Realm Wrapped',
   robots: { index: false },
 };
 

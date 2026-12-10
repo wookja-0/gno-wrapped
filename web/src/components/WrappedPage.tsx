@@ -1,12 +1,11 @@
 'use client';
 
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { useRouter } from 'next/navigation';
-import { achievementIcon, door, pump, rocket, personaColors, achievementIconRows } from '@/lib/art';
+import { personaBadge, personaColors, type MetricId } from '@/lib/art';
 import { cardVm, exportVm, seasonPill, summaryStats, validSeason } from '@/lib/summary';
 import {
   ACHIEVEMENT_ORDER, builderCards, nextUp, timeline, downloadFilename, fmt, fmtGas, gasPerTx,
-  gnoscanAccount, gnoscanRealm, gnoscanTx, rarityOf, shareLink, type SeasonShares, shortAddress, slideIds, validate, xIntentUrl, type WrappedData,
+  gnoscanAccount, gnoscanRealm, gnoscanTx, rarityOf, realmShortName, seasonDays, shareLink, type SeasonShares, shortAddress, slideIds, validate, xIntentUrl, type WrappedData,
 } from '@/lib/wrapped';
 import { personaIn } from '@/lib/i18n';
 import Link from 'next/link';
@@ -16,23 +15,25 @@ import { DiscordIcon, XIcon } from './BrandIcons';
 import { Tilt } from './Tilt';
 import { Flip } from './Flip';
 import { LiveCard } from './LiveCard';
+import { MiniBars, MiniTrack } from './StatViz';
+import { PixelImg } from './pixel';
 import { TradingCard } from './TradingCard';
 import { useSpotlight } from './Spotlight';
 import { ClockCard } from './HourlyChart';
-import { PersonaBadge, Pill, Pixel, PixelFoil } from './pixel';
 import { SeasonCountdown } from './SeasonCountdown';
 import { StoryMode } from './StoryMode';
 import { SinceLastVisit } from './SinceLastVisit';
 import { SummaryExport } from './SummaryExport';
 import { WalletForm } from './WalletForm';
 import { YearbookCard } from './YearbookCard';
+import { AchievementIcon, MetricIcon, PersonaMedal } from './PersonaIcon';
 import { useCopy } from './useLocale';
-import { useHydrated } from './useReducedMotion';
+import { useHydrated, useNarrow } from './useReducedMotion';
 import { CONFIG } from '@/lib/config';
 import { track } from '@/lib/track';
-import { Card, CountUp, DataErrorBanner, EXT, ExtLink, Footer, Icon, Nav, PathText, Reveal, SlashWrap, Starfield } from './web';
+import { Card, CountUp, DataErrorBanner, EXT, ExtLink, Footer, Icon, Nav, PathText, Reveal, SlashWrap, Backdrop, Pill } from './web';
 
-const ORANGE = '#FF8A3D';
+const ORANGE = 'var(--c-coral)';
 const noop = () => () => {};
 const LINK = ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'];
 
@@ -43,8 +44,8 @@ const LINK = ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0
  * paths the batch masked — and offers "unwrap your own" instead of the share tools.
  */
 export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc: string; shares?: SeasonShares }) {
-  const router = useRouter();
   const hydrated = useHydrated();
+  const narrow = useNarrow();
   const c = useCopy();
   const [toast, setToast] = useState('');
   const [newAch, setNewAch] = useState<string[]>([]); // earned since the last visit (SinceLastVisit)
@@ -53,7 +54,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
   const [story, setStory] = useState<boolean | null>(null); // null = not opened or closed yet
   const errors = useMemo(() => validate(data), [data]);
   const main = useRef<HTMLElement>(null);
-  useSpotlight(main, data.persona ? personaColors(data.persona.id).hi : undefined);
+  useSpotlight(main, data.persona ? personaColors(data.persona.id).hi : undefined, data.persona ? personaColors(data.persona.id).mid : undefined);
   const season = validSeason(data);
   const show = useMemo(() => new Set(slideIds(data)), [data]);
   const shared = !!data.shared || !data.address;
@@ -103,6 +104,17 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
   const pair = c.topPairText(data);
   const gov = c.governanceLines(data);
   const stats = summaryStats(data, c);
+  // each headline number's own data, drawn small under it
+  const txWeeks = (data.calendar?.daily ?? []).reduce<number[]>((w, n, k) => { w[Math.floor(k / 7)] = (w[Math.floor(k / 7)] ?? 0) + n; return w; }, []);
+  const statViz = (icon: MetricId) => {
+    if (icon === 'transactions' && txWeeks.some(Boolean)) return <MiniBars values={txWeeks} />;
+    if (icon === 'rank') return <MiniTrack at={(data.percentile || 0) / 100} />;
+    if (icon === 'arrival' && data.firstTx && season) return <MiniTrack at={data.firstTx.mainnetDay / seasonDays(season)} />;
+    if (icon === 'swaps' && data.swaps?.weekly?.some(Boolean)) return <MiniBars values={data.swaps.weekly} />;
+    if (icon === 'gas') return <p className="gw-stat-note">{c.statGasPer(gasPerTx(data.gasFeeGnot, data.txCount))}</p>;
+    if (icon === 'realms' && data.deployedRealms?.length) return <p className="gw-stat-note gw-mono">{realmShortName(data.deployedRealms[0])}</p>;
+    return null;
+  };
   const steps = timeline(data, (id) => c.milestone(id), c.firstTransaction);
   const [activePre, activePct, activePost] = c.moreActiveThan(pct);
   const [perTxPre, perTxValue, perTxPost] = c.perTx(gasPerTx(gas, data.txCount));
@@ -111,31 +123,34 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
 
   return (
     <div className="gw-page" data-hydrated={hydrated || undefined}>
-      <Starfield />
+      <Backdrop />
+      {/* hero: persona + headline stats, on the colour card */}
       <Nav short={short || undefined} onShare={scrollToShare} explorer={shared ? undefined : gnoscanAccount(data.address)} />
-
-      <main className="gw-main" ref={main}>
-        {/* hero: persona + headline stats */}
-        <section className="gw-hero">
+      <div className="gw-hero-card gw-recap-card">
+        <div className="gw-hero">
           <div className="gw-hero-text">
             <Reveal>
               <div className="gw-pills">
-                <Pill>{seasonPill(season)}</Pill>
-                {data.final && <Pill style={{ background: '#FF8A3D', color: '#0A0F2E' }}>FINAL</Pill>}
+                <span className="gw-glass-pill">{seasonPill(season)}</span>
+                {data.final && <span className="gw-glass-pill gw-glass-pill-on">FINAL</span>}
                 {season && <SeasonCountdown season={season} final={data.final} />}
               </div>
             </Reveal>
-            <Reveal delay={80}><p className="gw-kicker" style={{ marginTop: 22 }}>{c.seasonPersona(shared)}</p></Reveal>
-            <Reveal delay={160}><h1 className="gw-persona-title">{persona.title}</h1></Reveal>
-            <Reveal delay={240}><p className="gw-lede">{persona.line}</p></Reveal>
-            <Reveal delay={300}>
+            <Reveal delay={80}>
+              <h1 className="gw-recap-h">
+                <span className="gw-hero-top">{c.seasonPersona(shared)}</span>
+                <span className="gw-persona-title">{persona.title}</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={160}><p className="gw-lede">{persona.line}</p></Reveal>
+            <Reveal delay={220}>
               <p className="gw-why">
                 <span>{c.personaWhy(data)}</span>
                 <Link href={persona.id ? `/personas/${persona.id}` : '/personas'} target="_blank" rel="noopener" className="gw-ext">{c.howPersonasWork}</Link>
               </p>
             </Reveal>
             {data.personaRank && (
-              <Reveal delay={360}>
+              <Reveal delay={280}>
                 <p className="gw-rank" aria-label="Persona rank">
                   <span className="gw-rank-pos">{c.personaRankText(data)}</span>
                   <span className="gw-rank-top">{c.topPct(data.personaRank)}</span>
@@ -144,9 +159,9 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
               </Reveal>
             )}
             {season && (
-              <Reveal delay={420}>
-                <button type="button" className="gw-btn gw-btn-primary gw-story-play" onClick={() => { setStory(true); track('story'); }}>
-                  {c.playStory(shared)}
+              <Reveal delay={340}>
+                <button type="button" className="gw-btn gw-btn-dark gw-story-play" onClick={() => { setStory(true); track('story'); }}>
+                  <Icon d={['M7 4.5v15l12-7.5-12-7.5Z']} size={16} />{c.playStory(shared).replace(/^▶\s*/, '')}
                 </button>
               </Reveal>
             )}
@@ -156,35 +171,44 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
               label={c.flipLabel(persona.title)}
               front={(
                 <Tilt shape="orbit" max={14} touch>
-                  <PersonaBadge id={persona.id} p={8} label={c.badge(persona.title)} orbit float foil />
+                  <PersonaMedal id={persona.id} size={220} label={c.badge(persona.title)} rings />
                 </Tilt>
               )}
               back={(
-                // the badge's back: where this persona stands, and why
-                <div className="gw-badge-back" style={{ ['--ph' as string]: pc.hi, ['--pm' as string]: pc.mid, ['--pd' as string]: pc.deep, ['--pe' as string]: pc.edge }}>
-                  <span className="gw-pixel-label gw-badge-back-tag">{c.seasonPersona(shared)}</span>
-                  <strong>{persona.title}</strong>
+                // the badge's back, like a card's: the persona and its rarity, where this address ranks in it, how many got it
+                <div className="gw-badge-back" style={{ ['--ph' as string]: pc.hi, ['--pm' as string]: pc.mid, ['--pd' as string]: pc.dark }}>
+                  <div className="gw-bb-head">
+                    <PixelImg art={personaBadge(persona.id, 2)} />
+                    <strong>{persona.title}</strong>
+                    {personaShare !== undefined && <Pill>{c.rarity(rarityOf(personaShare))}</Pill>}
+                  </div>
                   {data.personaRank ? (
-                    <>
-                      <span className="gw-badge-back-rank">{c.personaRankText(data)}</span>
-                      <span>{c.topPct(data.personaRank)} · {c.rankedBy(data.personaRank.metric)}</span>
-                    </>
-                  ) : <span>{c.noRanking(persona.id)}</span>}
-                  {personaShare !== undefined && <span className="gw-badge-back-share">{c.personaShare(personaShare)}</span>}
-                  <span className="gw-badge-back-flip">{c.flipBack}</span>
+                    <div className="gw-bb-rank">
+                      <span className="gw-bb-pos">{c.rankBig(data.personaRank.rank)}</span>
+                      <span className="gw-bb-of">{c.rankOf(data.personaRank.of, persona.id, persona.title)}</span>
+                      <MiniTrack at={1 - (data.personaRank.rank - 1) / Math.max(1, data.personaRank.of - 1)} />
+                      <span className="gw-bb-note">{c.topPct(data.personaRank)} · {c.rankedBy(data.personaRank.metric)}</span>
+                    </div>
+                  ) : <p className="gw-bb-note gw-bb-none">{c.noRanking(persona.id)}</p>}
+                  {personaShare !== undefined && <p className="gw-bb-share">{c.personaShare(personaShare)}</p>}
+                  <span className="gw-bb-flip" aria-hidden="true">↺ {c.flipBack}</span>
                 </div>
               )}
             />
             <p className="gw-hint gw-flip-hint">{c.flipHint}</p>
           </Reveal>
-        </section>
+        </div>
+      </div>
 
+      <main className="gw-main gw-recap" ref={main}>
         {!shared && <SinceLastVisit data={data} onNewAchievements={setNewAch} />}
 
-        <section className="gw-stats" aria-label={c.glance} style={{ ['--cols' as string]: stats.length <= 4 ? stats.length : 3 }}>
+        <section className="gw-stats" aria-label={c.glance} data-n={stats.length} style={{ ['--cols' as string]: stats.length <= 4 ? stats.length : 3 }}>
           {stats.map((s, i) => (
             <Reveal key={s.label} className="gw-stat" delay={i * 70}>
+              <MetricIcon id={s.icon} />
               <div className={`gw-stat-value ${s.value.length > 9 ? 'gw-stat-long' : ''}`}>{s.value}</div>
+              {statViz(s.icon)}
               <div className="gw-stat-label">{s.label}</div>
             </Reveal>
           ))}
@@ -210,7 +234,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                 if (!a) {
                   return (
                     <Reveal as="li" key={id} className="gw-ach gw-ach-locked" delay={i * 40}>
-                      <Pixel art={achievementIcon(id, 4)} />
+                      <AchievementIcon id={id} locked />
                       <div style={{ minWidth: 0 }}>
                         <div className="gw-ach-title">{c.achievement(id).title}<span className="gw-sr"> ({c.notEarned})</span></div>
                         <div className="gw-ach-text">{c.achievement(id).rule}</div>
@@ -223,10 +247,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                 const holo = tier === 'rare' || tier === 'epic' || legendary; // rare and up tilt with their rarity's foil
                 const body = (
                   <>
-                    {legendary ? (
-                      // the rarest also get a foil through the icon's pixels
-                      <div style={{ position: 'relative' }}><Pixel art={achievementIcon(id, 4)} /><PixelFoil rows={achievementIconRows(id)} p={4} /></div>
-                    ) : <Pixel art={achievementIcon(id, 4)} />}
+                    <AchievementIcon id={id} />
                     <div style={{ minWidth: 0 }}>
                       <div className="gw-ach-title">
                         {c.achievement(id)?.title ?? id}
@@ -255,7 +276,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
             <ul className="gw-ach-list">
               {next.map((p, i) => (
                 <Reveal as="li" key={p.id} className="gw-ach gw-ach-next" delay={i * 70}>
-                  <Pixel art={achievementIcon(p.id, 4)} />
+                  <AchievementIcon id={p.id} />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div className="gw-ach-title">{c.achievement(p.id).title}</div>
                     <div className="gw-ach-text">{c.progressText(p)}</div>
@@ -272,17 +293,14 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
         <div className="gw-grid">
           {show.has('ArrivalSlide') && data.firstTx && (
             <Card label="Arrival" className="gw-span-6">
-              <Pill>ARRIVAL</Pill>
+              <MetricIcon id="arrival" size={48} />
               <p className="gw-kicker">{c.arrivedOn(data.firstTx.date, shared)}</p>
-              <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
-                <div>
-                  <div className="gw-pixel-label" style={{ fontSize: 24, color: '#7DB3FF' }}>{c.day}</div>
-                  <CountUp className="gw-hero-num" value={data.firstTx.mainnetDay} format={fmt} />
-                </div>
-                <Pixel art={rocket} style={{ marginBottom: 8 }} />
+              <div>
+                <div className="gw-pixel-label" style={{ fontSize: 24, color: 'var(--link)' }}>{c.day}</div>
+                <CountUp className="gw-hero-num" value={data.firstTx.mainnetDay} format={fmt} />
               </div>
               <p className="gw-big-line" style={{ color: data.firstTx.mainnetDay === 1 ? ORANGE : undefined }}>{c.arrivalSub(data.firstTx.mainnetDay)}</p>
-              {c.arrivalText(data) && <p className="gw-body-strong" style={{ color: '#C9D3F5' }}>{c.arrivalText(data)}</p>}
+              {c.arrivalText(data) && <p className="gw-body-strong" style={{ color: 'var(--ink-2)' }}>{c.arrivalText(data)}</p>}
               {!shared && data.firstTx.hash && <ExtLink href={gnoscanTx(data.firstTx.hash)}>{c.viewFirstTx}</ExtLink>}
               {steps.length > 1 && (
                 <ol className="gw-timeline" aria-label={c.timelineLabel}>
@@ -296,14 +314,14 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
 
           {show.has('ActivitySlide') && (
             <Card label="Activity" className="gw-span-6" delay={120}>
-              <Pill>ACTIVITY</Pill>
+              <MetricIcon id="transactions" size={48} />
               <p className="gw-kicker">{c.sentThisSeason}</p>
               <div><CountUp className="gw-hero-num" value={data.txCount} format={fmt} /></div>
               <p className="gw-big-line">{c.txPlural(data.txCount)}</p>
               <div role="img" aria-label={activePre + activePct + activePost} style={{ display: 'flex', gap: 3, marginTop: 18 }}>
                 {Array.from({ length: 20 }, (_, i) => {
                   const filled = Math.round(pct / 5);
-                  return <div key={i} style={{ flex: 1, height: 16, background: i < filled ? (i === filled - 1 ? ORANGE : '#3D8BFF') : '#1E2750' }} />;
+                  return <div key={i} style={{ flex: 1, height: 16, background: i < filled ? (i === filled - 1 ? ORANGE : 'var(--accent)') : 'var(--surface-3)' }} />;
                 })}
               </div>
               <div className="gw-axis"><span>{c.leastActive}</span><span>{c.mostActive}</span></div>
@@ -312,8 +330,8 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
           )}
 
           {(data.calendar?.daily?.length || data.calendar?.weeks?.length) ? (
-            <Card label="Calendar" className="gw-span-12">
-              <Pill>CALENDAR</Pill>
+            <Card label="Calendar" className="gw-span-12 gw-card-soft">
+              <MetricIcon id="days" size={48} />
               <p className="gw-kicker">{c.calendarKicker(shared)}</p>
               <ActivityCalendar data={data} />
             </Card>
@@ -322,8 +340,8 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
           <ClockCard data={data} />
 
           {show.has('RealmSlide') && top && (
-            <Card label="Top realms" className="gw-span-12">
-              <Pill>TOP REALMS</Pill>
+            <Card label="Top realms" className="gw-span-12 gw-card-dark">
+              <MetricIcon id="realms" size={48} />
               <div className="gw-realms">
                 <div>
                   <p className="gw-kicker">{c.mostCalledRealm}</p>
@@ -336,12 +354,12 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                     <CountUp className="gw-hero-num" value={top.calls} format={fmt} />
                     <span className="gw-big-line">{c.callPlural(top.calls)}</span>
                   </div>
-                  {c.realmOrderLine(top) && <p className="gw-body-strong" style={{ color: '#C9D3F5' }}>{c.realmOrderLine(top)}</p>}
+                  {c.realmOrderLine(top) && <p className="gw-body-strong" style={{ color: 'var(--ink-2)' }}>{c.realmOrderLine(top)}</p>}
                 </div>
                 <ol className="gw-list">
                   {data.topRealms.slice(0, 3).map((r, i) => (
                     <Reveal as="li" key={r.path} className="gw-row" delay={200 + i * 90}>
-                      <span className="gw-pixel-label" style={{ width: 24, fontSize: 14, color: i === 0 ? ORANGE : '#7DB3FF' }}>{String(i + 1).padStart(2, '0')}</span>
+                      <span className="gw-pixel-label" style={{ width: 24, fontSize: 14, color: i === 0 ? ORANGE : 'var(--link)' }}>{String(i + 1).padStart(2, '0')}</span>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div className="gw-path-line">
                           <PathText path={r.path} max={40} narrowMax={26} className="gw-path-row" />
@@ -363,7 +381,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
 
           {show.has('DefiSlide') && (
             <Card label="DeFi" className="gw-span-7">
-              <Pill>DEFI</Pill>
+              <MetricIcon id="swaps" size={48} />
               <p className="gw-kicker">{c.madeThisSeason}</p>
               <div><CountUp className="gw-hero-num" value={data.swaps.count} format={fmt} /></div>
               <p className="gw-big-line">{c.swapPlural(data.swaps.count)}</p>
@@ -372,12 +390,12 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                   {weekly.map((v, i) => (
                     <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column-reverse', gap: 3 }}>
                       {Array.from({ length: Math.round((v / Math.max(1, ...weekly)) * 8) }, (_, j) => (
-                        <div key={j} style={{ height: 10, background: i === busiestIdx ? ORANGE : '#3D8BFF' }} />
+                        <div key={j} style={{ height: 10, background: i === busiestIdx ? ORANGE : 'var(--accent)' }} />
                       ))}
                     </div>
                   ))}
                 </div>
-                <div style={{ height: 2, marginTop: 4, background: '#2A3566' }} />
+                <div style={{ height: 2, marginTop: 4, background: 'var(--line)' }} />
                 <div className="gw-axis gw-mono" style={{ fontSize: 11 }}>
                   <span>{season ? c.short_(season.start) : '—'}</span><span>{c.weeklySwaps}</span><span>{season ? c.short_(season.end) : '—'}</span>
                 </div>
@@ -405,9 +423,8 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
           )}
 
           {show.has('FuelSlide') && (
-            <Card label="Fuel" className={show.has('DefiSlide') ? 'gw-span-5' : 'gw-span-6'} delay={120}>
-              <Pill>FUEL</Pill>
-              <Pixel art={pump} style={{ marginTop: 6 }} />
+            <Card label="Fuel" className={`${show.has('DefiSlide') ? 'gw-span-5' : 'gw-span-6'} gw-card-color`} delay={120}>
+              <MetricIcon id="gas" size={48} />
               <p className="gw-kicker">{c.burned}</p>
               <div><CountUp className="gw-hero-num" value={gas} format={(n) => fmtGas(gas, n)} /></div>
               <p className="gw-big-line">{c.gasSpent}</p>
@@ -418,21 +435,21 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
 
           {show.has('BuilderSlide') && (
             <Card label="Builder" className={show.has('FuelSlide') && !show.has('DefiSlide') ? 'gw-span-6' : 'gw-span-12'}>
-              <Pill>BUILDER</Pill>
+              <MetricIcon id="code" size={48} />
               <p className="gw-kicker">{c.deployed}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 14 }}>
                 <CountUp className="gw-hero-num" value={data.deployedRealms.length} format={fmt} />
                 <span className="gw-big-line">{c.realmPlural(data.deployedRealms.length)}</span>
               </div>
-              {c.builderHeadline(data) && <p className="gw-body-strong" style={{ color: '#C9D3F5' }}>{c.builderHeadline(data)}</p>}
+              {c.builderHeadline(data) && <p className="gw-body-strong" style={{ color: 'var(--ink-2)' }}>{c.builderHeadline(data)}</p>}
               <div className="gw-builder-cards">
                 {builder.cards.map((b, i) => {
                   const body = (
                     <>
-                      <Pixel art={door} />
+                      <MetricIcon id="realms" size={36} />
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div className="gw-mono" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>
-                          <span style={{ color: '#A3AED6' }}><SlashWrap text={b.prefix} /></span><span style={{ fontWeight: 600 }}>{b.name}</span>
+                          <span style={{ color: 'var(--ink-3)' }}><SlashWrap text={b.prefix} /></span><span style={{ fontWeight: 600 }}>{b.name}</span>
                         </div>
                         {reportOf.has(b.full) && <div className="gw-realm-use">{c.realmUseText(reportOf.get(b.full)!)}</div>}
                       </div>
@@ -449,13 +466,13 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                   );
                 })}
               </div>
-              {builder.more > 0 && <p className="gw-body-strong" style={{ color: '#C9D3F5' }}>{c.moreRealms(builder.more)}</p>}
+              {builder.more > 0 && <p className="gw-body-strong" style={{ color: 'var(--ink-2)' }}>{c.moreRealms(builder.more)}</p>}
             </Card>
           )}
 
           {gov.length > 0 && (
             <Card label="Governance" className="gw-span-12">
-              <Pill>GOVERNANCE</Pill>
+              <MetricIcon id="log" size={48} />
               <p className="gw-kicker">{c.govKicker}</p>
               <ul className="gw-chips gw-chips-lg" aria-label="Governance">
                 {gov.map((l) => <li key={l.label}><strong>{l.value}</strong> {l.label}</li>)}
@@ -480,7 +497,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
         {/* share (owner) / get your own (shared view), each around the season's trading card */}
         {shared ? (
           <Reveal as="section" id="share" className="gw-share" label={c.getYourOwn}>
-            {season && <div className="gw-share-visual"><LiveCard vm={cardVm(data, c, shares)} label={c.sharedCardOpen} title={c.sharedCardTitle} /></div>}
+            {season && <div className="gw-share-stage" style={{ ['--pc-hi' as string]: pc.hi, ['--pc-mid' as string]: pc.mid, ['--pc-deep' as string]: pc.deep }}><LiveCard vm={cardVm(data, c, shares)} label={c.sharedCardOpen} title={c.sharedCardTitle} width={narrow ? 280 : 360} /></div>}
             <div className="gw-share-text">
               <h2 className="gw-h2">{c.getYourOwn}</h2>
               <p className="gw-lede">{season ? c.sharedLede(season) : ''}</p>
@@ -497,17 +514,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
           </Reveal>
         ) : (
           <Reveal as="section" id="share" className="gw-share" label={c.shareTitle}>
-            {season && (
-              <div className="gw-share-visual">
-                <LiveCard vm={cardVm(data, c, shares)} label={c.cardOpen} title={c.cardTitle} />
-                {/* what X and Discord show for the link */}
-                <figure className="gw-og-small">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="gw-og-preview" src={ogSrc} width={1200} height={630} alt={c.shareCardAlt(persona.title, data.txCount)} />
-                  <figcaption className="gw-hint">{c.linkPreview}</figcaption>
-                </figure>
-              </div>
-            )}
+            {season && <div className="gw-share-stage" style={{ ['--pc-hi' as string]: pc.hi, ['--pc-mid' as string]: pc.mid, ['--pc-deep' as string]: pc.deep }}><LiveCard vm={cardVm(data, c, shares)} label={c.cardOpen} title={c.cardTitle} width={narrow ? 280 : 360} /></div>}
             <div className="gw-share-text">
               <h2 className="gw-h2">{c.shareTitle}</h2>
               <p className="gw-lede">{persona.title} · {c.transactions(data.txCount)}</p>
@@ -535,17 +542,33 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                 )}
               </div>
               <p className="gw-hint" style={{ marginTop: 14 }}>{c.shareHint}</p>
+              {season && (
+                // what X and Discord show for the link
+                <figure className="gw-og-row">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="gw-og-preview" src={ogSrc} width={1200} height={630} alt={c.shareCardAlt(persona.title, data.txCount)} />
+                  <figcaption className="gw-hint">{c.linkPreview}</figcaption>
+                </figure>
+              )}
               {season && data.shareId && (
                 <CompareForm season={season.id} pair={(theirs) => [data.shareId!, theirs]} label={c.compareFriend} placeholder={c.theirLink} />
               )}
             </div>
           </Reveal>
         )}
+
+        {!shared && (
+          <Reveal as="section" className="gw-again" label={c.againTitle}>
+            <div>
+              <h2 className="gw-h3">{c.againTitle}</h2>
+              <p className="gw-again-text">{c.againText}</p>
+            </div>
+            <Link className="gw-btn gw-btn-dark gw-btn-lg" href="/">{c.unwrapAnother}</Link>
+          </Reveal>
+        )}
       </main>
 
-      <Footer dataAsOf={data.dataAsOf} final={data.final}>
-        <button type="button" className="gw-btn gw-btn-ghost" onClick={() => router.push('/')}>{c.unwrapAnother}</button>
-      </Footer>
+      <Footer dataAsOf={data.dataAsOf} final={data.final} />
 
       {/* hidden 1080x1920 capture target for "Download image" (offscreen, not display:none) */}
       {!shared && (

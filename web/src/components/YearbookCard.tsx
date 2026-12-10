@@ -8,7 +8,7 @@ import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
 import { useCopy } from './useLocale';
 import { ExtLink, Reveal } from './web';
-import { Pill } from './pixel';
+import { MetricIcon } from './PersonaIcon';
 
 interface AdenaProvider {
   AddEstablish(name: string): Promise<AdenaResponse>;
@@ -52,7 +52,7 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
     const fail = { locked: c.ybErrLocked, rejected: c.ybErrCancel, failed: c.ybErrFailed } as const;
     setBusy(true);
     try {
-      const est = adenaOutcome(await adena.AddEstablish('Gno Wrapped'));
+      const est = adenaOutcome(await adena.AddEstablish('Realm Wrapped'));
       if (est === 'no-account') return setHelp({ kind: 'no-account', env });
       if (est !== 'connected') return setErr(fail[est]);
       const acc = await adena.GetAccount();
@@ -78,7 +78,7 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
 
   return (
     <Reveal as="section" className="gw-card" label={c.ybTitle(season)} style={{ marginTop: 20 }}>
-      <Pill>{c.ybPill}</Pill>
+      <MetricIcon id="log" size={48} />
       <h2 className="gw-h3" style={{ marginTop: 14 }}>{c.ybTitle(season)}</h2>
       {status.signed ? (
         <>
@@ -97,10 +97,11 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
                 <AdenaIcon size={20} /> {busy ? c.ybSigning : c.ybSign}
               </button>
             </div>
-            <p className="gw-hint" style={{ color: tooLong ? '#FFB27A' : undefined }}>{messageLength(message)}/{MESSAGE_MAX} · {c.ybPublic}</p>
+            <p className="gw-hint" style={{ color: tooLong ? 'var(--warn)' : undefined }}>{messageLength(message)}/{MESSAGE_MAX} · {c.ybPublic}</p>
             {err && <p role="alert" className="gw-compare-err">{err}</p>}
           </form>
-          <p className="gw-hint" style={{ marginTop: 12 }}>
+          <p className="gw-hint" style={{ marginTop: 12 }}>{c.ybCost}</p>
+          <p className="gw-hint">
             {c.ybTestnet} <a className="gw-ext" style={{ margin: 0, fontSize: 13 }} href={CONFIG.YEARBOOK.FAUCET_URL} target="_blank" rel="noopener noreferrer">{c.ybFaucet}</a>
           </p>
         </>

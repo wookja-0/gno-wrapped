@@ -6,7 +6,7 @@ import { CONFIG } from '@/lib/config';
 import { getSeasonData } from '@/lib/data';
 
 export const metadata: Metadata = {
-  title: 'The season · Gno Wrapped',
+  title: 'The season · Realm Wrapped',
   description: 'Mainnet Season 1 for all of gno.land: addresses, transactions, busiest days and the most-used realms.',
 };
 

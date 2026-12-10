@@ -8,7 +8,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // The OG route reads these font files at runtime; make sure they're traced into the build.
   outputFileTracingIncludes: {
-    "/api/og/[season]/[address]": ["./node_modules/@fontsource/*/files/*-latin-*-normal.woff"],
+    "/api/og/[season]/[address]": ["./node_modules/pretendard/dist/web/static/woff-subset/Pretendard-{Medium,SemiBold,ExtraBold}.subset.woff"],
+    "/api/og/[season]/s/[id]": ["./node_modules/pretendard/dist/web/static/woff-subset/Pretendard-{Medium,SemiBold,ExtraBold}.subset.woff"],
   },
 };
 

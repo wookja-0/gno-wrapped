@@ -27,9 +27,10 @@ const SWAP = [
 
 const S = 18;
 
-function GnolandMark({ color }: { color: boolean }) {
+/** gno.land's gnome; also beside "gno.land" in the home's title, one-colour. */
+export function GnolandMark({ color, size = S }: { color: boolean; size?: number }) {
   return (
-    <svg width={S} height={S} viewBox="2.9 2.8 28 28" fill="none" aria-hidden="true">
+    <svg width={size} height={size} viewBox="2.9 2.8 28 28" fill="none" aria-hidden="true">
       <path d={GNO_BEARD} fill={color ? '#999999' : 'currentColor'} fillOpacity={color ? 1 : 0.6} />
       <path d={GNO_HAT} fill={color ? '#226C57' : 'currentColor'} />
     </svg>

@@ -6,15 +6,14 @@ import { ShareCardOG } from './og';
 import { isEmpty, validate, type WrappedData } from '@/lib/wrapped';
 import { limited, limits } from './rateLimit';
 
-const FONT_DIR = path.join(process.cwd(), 'node_modules', '@fontsource');
+const FONT_DIR = path.join(process.cwd(), 'node_modules');
 const FONTS = [
-  { name: 'Archivo', file: 'archivo/files/archivo-latin-500-normal.woff', weight: 500 },
-  { name: 'Archivo', file: 'archivo/files/archivo-latin-900-normal.woff', weight: 900 },
-  { name: 'JetBrains Mono', file: 'jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff', weight: 500 },
-  { name: 'Silkscreen', file: 'silkscreen/files/silkscreen-latin-400-normal.woff', weight: 400 },
+  { name: 'Pretendard', file: 'pretendard/dist/web/static/woff-subset/Pretendard-Medium.subset.woff', weight: 500 },
+  { name: 'Pretendard', file: 'pretendard/dist/web/static/woff-subset/Pretendard-SemiBold.subset.woff', weight: 600 },
+  { name: 'Pretendard', file: 'pretendard/dist/web/static/woff-subset/Pretendard-ExtraBold.subset.woff', weight: 800 },
 ] as const;
 
-let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 500 | 900; style: 'normal' }[]> | undefined;
+let fonts: Promise<{ name: string; data: Buffer; weight: 500 | 600 | 800; style: 'normal' }[]> | undefined;
 const loadFonts = () =>
   (fonts ??= Promise.all(FONTS.map(async (f) => ({ name: f.name, data: await readFile(path.join(FONT_DIR, f.file)), weight: f.weight, style: 'normal' as const }))));
 

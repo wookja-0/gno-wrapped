@@ -6,7 +6,6 @@ const UNKNOWN = 'g1wrappedemptyqqqqqqqqqqqqqqqqqqqqqqqqqq';
 const SECTIONS = ['Arrival', 'Activity', 'Top realms', 'Builder', 'DeFi', 'Fuel'];
 
 // Wait for hydration so clicks aren't lost on server-rendered HTML.
-const EVERY_MS = 4200, PICK_PAUSE_MS = 8000; // PersonaPick's deck: one card every 4.2 s; held 8 s after a dot is picked
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -26,6 +25,7 @@ async function overflowing(page: Page) {
     const out = document.documentElement.scrollWidth > W + 1 ? ['page scrolls sideways'] : [];
     for (const el of document.querySelectorAll('main *, header *')) {
       if (el.closest('#gw-summary-export')) continue;
+      if (el.closest('.gw-set-hand')) continue; // the home's card set: a row to swipe on a phone
       const b = el.getBoundingClientRect();
       if (b.width && (b.right > W + 1 || b.left < -1)) out.push((el.textContent || el.tagName).trim().slice(0, 40));
     }
@@ -36,7 +36,7 @@ async function overflowing(page: Page) {
 test.describe('recap page', () => {
   test('full: every section, persona and headline stats', async ({ page }) => {
     await open(page, `/s1/${ADDR}?fixture=full`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Realm Hopper');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Realm Hopper$/);
     expect(await sections(page)).toEqual(SECTIONS);
     const glance = page.getByRole('region', { name: 'Season at a glance' });
     await expect(glance).toContainText('1,284');
@@ -88,7 +88,7 @@ test.describe('recap page', () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://localhost:3200/s1/s/fxfull000000');
 
     const [download] = await Promise.all([page.waitForEvent('download'), share.getByRole('button', { name: 'Download image' }).click()]);
-    expect(download.suggestedFilename()).toBe('gno-wrapped-s1.png');
+    expect(download.suggestedFilename()).toBe('realm-wrapped-s1.png');
     const png = Buffer.concat(await (await download.createReadStream()).toArray());
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
 
@@ -123,14 +123,14 @@ test.describe('share view (/s1/s/<id>)', () => {
       expect(html, leak).not.toContain(leak);
     }
     expect(html, '#312').not.toMatch(/#312(?![0-9a-f])/i); // the order, not a badge color like #312470
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Realm Hopper');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Realm Hopper$/);
     await expect(page.getByText('One of the first 500 on mainnet').first()).toBeVisible(); // the tier, not the order
     await expect(page.getByText('One of the first 10 to call 2 popular realms.')).toBeVisible(); // which realms stays private
   });
 
   test('offers "unwrap your own" instead of the share tools', async ({ page }) => {
     await open(page, `/s1/s/fxfull000000?fixture=full`);
-    const cta = page.getByRole('region', { name: 'Get your own Gno Wrapped' });
+    const cta = page.getByRole('region', { name: 'Get your own Realm Wrapped' });
     await expect(cta.getByRole('link', { name: 'Unwrap your own' })).toHaveAttribute('href', '/');
     await expect(page.getByRole('button', { name: 'Download image' })).toHaveCount(0);
     await expect(page.locator('#gw-summary-export')).toHaveCount(0);
@@ -311,7 +311,7 @@ test.describe('GnoSwap detail, success rate, builder report, governance', () => 
 test.describe('story mode', () => {
   test('plays from the hero: keys, tap, Escape, and focus back on the button', async ({ page }) => {
     await open(page, `/s1/${ADDR}?fixture=full`);
-    const play = page.getByRole('button', { name: '▶ Play your story' });
+    const play = page.getByRole('button', { name: 'Play your story' });
     await play.click();
     const story = page.getByRole('dialog', { name: 'Season story' });
     await expect(story).toContainText('1 / 11');
@@ -352,7 +352,7 @@ test.describe('story mode', () => {
 
   test('a shared recap plays "the story" and ends with "unwrap your own"', async ({ page }) => {
     await open(page, '/s1/s/fxfull000000?fixture=full');
-    await page.getByRole('button', { name: '▶ Play the story' }).click();
+    await page.getByRole('button', { name: 'Play the story' }).click();
     const story = page.getByRole('dialog', { name: 'Season story' });
     for (let n = 0; n < 9; n++) await page.keyboard.press('ArrowRight');
     await expect(story).toContainText('10 / 10');
@@ -385,7 +385,7 @@ test.describe('compare two recaps', () => {
 
   test('from a shared recap: paste yours, yours goes on the left', async ({ page }) => {
     await open(page, '/s1/s/fxwhale00000?fixture=whale');
-    const cta = page.getByRole('region', { name: 'Get your own Gno Wrapped' });
+    const cta = page.getByRole('region', { name: 'Get your own Realm Wrapped' });
     await cta.getByLabel('Already have yours? Compare it with this one').fill('fxfull000000');
     await cta.getByRole('button', { name: 'Compare' }).click();
     await page.waitForURL('**/s1/compare/fxfull000000/fxwhale00000');
@@ -393,7 +393,7 @@ test.describe('compare two recaps', () => {
 
   test('an unknown share ID shows not found', async ({ page }) => {
     await page.goto('/s1/compare/fxfull000000/zzzzzzzzzzzz'); // streamed behind a loading screen, so the status is already 200
-    await expect(page.getByText('This page could not be found.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: "There's nothing at this link." })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Two recaps, side by side' })).toHaveCount(0);
   });
 });
@@ -426,7 +426,9 @@ test.describe('achievements and timeline', () => {
     await expect(flip).toHaveAttribute('aria-pressed', 'false');
     await flip.click();
     await expect(flip).toHaveAttribute('aria-pressed', 'true');
-    await expect(flip.locator('.gw-badge-back')).toContainText('#12 of 221 Realm Hoppers');
+    const back = flip.locator('.gw-badge-back');
+    await expect(back.locator('.gw-bb-pos')).toHaveText('#12');
+    await expect(back.locator('.gw-bb-of')).toHaveText('of 221 Realm Hoppers');
     await expect(flip.locator('.gw-badge-back')).toContainText('4.5% of addresses got this persona');
     await flip.press('Enter'); // the keyboard flips it back
     await expect(flip).toHaveAttribute('aria-pressed', 'false');
@@ -436,7 +438,7 @@ test.describe('achievements and timeline', () => {
     await open(page, `/s1/${ADDR}?fixture=full`);
     await expect(page.locator('#gw-card-export > div')).toHaveCSS('height', '1350px');
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download card' }).click()]);
-    expect(file.suggestedFilename()).toBe('gno-wrapped-s1-card.png');
+    expect(file.suggestedFilename()).toBe('realm-wrapped-s1-card.png');
   });
 
   test('rare and up tilt in their rarity\'s foil; common ones stay flat', async ({ page }) => {
@@ -464,7 +466,7 @@ test.describe('achievements and timeline', () => {
     // the card leads the share section; the link preview is small, under the buttons
     const share = page.getByRole('region', { name: 'Share your Wrapped' });
     await expect(share.getByRole('button', { name: 'Your card: hold it up close' })).toBeVisible();
-    await expect(share.locator('.gw-og-small')).toContainText('How your link shows on X and Discord');
+    await expect(share.locator('.gw-og-row')).toContainText('How your link shows on X and Discord');
   });
 
   test('your card under reduced motion: no flight, the foil faint and still', async ({ page }) => {
@@ -500,6 +502,16 @@ test.describe('achievements and timeline', () => {
   test('/personas lists all achievements', async ({ page }) => {
     await page.goto('/personas#achievements');
     await expect(page.locator('#achievements .gw-ach')).toHaveCount(11);
+  });
+
+  test('intro shows the season set: nine cards in set order, each opens up close', async ({ page }) => {
+    await page.goto('/');
+    const set = page.getByRole('region', { name: 'The Season 1 set' });
+    const cards = set.getByRole('button', { name: /card: hold it up close$/ });
+    await expect(cards).toHaveCount(9);
+    await expect(cards.first()).toHaveAccessibleName('Builder card: hold it up close');
+    await cards.first().click();
+    await expect(page.getByRole('dialog', { name: 'A card from the set' })).toBeVisible();
   });
 
   test('intro shows the live ticker (needs the api with batch output)', async ({ page }) => {
@@ -640,10 +652,10 @@ test.describe('several wallets', () => {
 
   test('a list with something that isn\'t an address, or too many, shows not found', async ({ page }) => {
     await page.goto(`/s1/wallets/${ADDR},nope`);
-    await expect(page.getByText('This page could not be found.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: "There's nothing at this link." })).toBeVisible();
     const six = Array.from({ length: 6 }, (_, i) => `g1wrapped${'acdefg'[i]}${'q'.repeat(30)}`);
     await page.goto(`/s1/wallets/${six.join(',')}`);
-    await expect(page.getByText('This page could not be found.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: "There's nothing at this link." })).toBeVisible();
   });
 });
 
@@ -653,7 +665,7 @@ test.describe('personas', () => {
     await expect(page.getByText('You called')).toBeVisible();
     const [tab] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: /How personas work/ }).click()]);
     await expect(tab).toHaveURL(/\/personas\/realm-hopper$/); // straight to its own persona's page
-    await expect(tab.getByRole('heading', { level: 1 })).toHaveText('Realm Hopper');
+    await expect(tab.getByRole('heading', { level: 1 })).toHaveText(/Realm Hopper$/);
     await expect(page).toHaveURL(new RegExp(`/s1/${ADDR}`)); // the recap stays open
   });
 
@@ -701,9 +713,9 @@ test.describe('the whole season (/season)', () => {
     expect(await page.content()).not.toMatch(/"g1[02-9ac-hj-np-z]{38}"/); // no address field anywhere
   });
 
-  test('linked from the intro and /personas', async ({ page }) => {
+  test('linked from the top bar and /personas', async ({ page }) => {
     await open(page, '/');
-    await expect(page.getByRole('link', { name: 'See the whole season →' })).toHaveAttribute('href', '/season');
+    await expect(page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Season' })).toHaveAttribute('href', '/season');
     await page.goto('/personas');
     await expect(page.getByRole('link', { name: 'The whole season →' })).toHaveAttribute('href', '/season');
   });
@@ -712,7 +724,7 @@ test.describe('the whole season (/season)', () => {
 test.describe('links out', () => {
   test('Gnoscan: account, first tx, realms, deployed realms; GnoSwap portfolio', async ({ page }) => {
     await open(page, `/s1/${ADDR}?fixture=full`);
-    await expect(page.getByRole('banner').getByRole('link', { name: /View on Gnoscan/ })).toHaveAttribute('href', `https://gnoscan.io/account/${ADDR}`);
+    await expect(page.getByRole('banner').getByRole('link', { name: /: View on Gnoscan$/ })).toHaveAttribute('href', `https://gnoscan.io/account/${ADDR}`);
     const realms = page.getByRole('region', { name: 'Top realms' });
     await expect(realms.getByRole('link', { name: 'Open gno.land/r/demo/boards on Gnoscan' }).first())
       .toHaveAttribute('href', 'https://gnoscan.io/realms/details?path=gno.land/r/demo/boards');
@@ -781,75 +793,6 @@ test.describe('intro and empty', () => {
     }
   });
 
-  test('intro: "Which one are you?" fans out three sample cards and leads to the address field', async ({ page }) => {
-    await open(page, '/');
-    await page.locator('.gw-fan').hover(); // the deck holds still under the pointer
-    const pick = page.getByRole('region', { name: 'Which one are you?' });
-    await expect(pick.getByRole('button', { name: /^Sample card, / })).toHaveCount(3); // the two hidden ones don't count
-    for (const [name, mark] of [['Day-One Explorer', 'S1 · EPIC'], ['Realm Hopper', 'S1 · EPIC'], ['DeFi Pilot', 'S1 · RARE']]) {
-      const card = pick.getByRole('button', { name: `Sample card, ${name}: hold it up close` });
-      await expect(card).toContainText('SEASON 1 · SAMPLE');
-      await expect(card).toContainText(mark);
-    }
-    await pick.getByRole('button', { name: 'Find your persona' }).click();
-    await expect(page.getByLabel('Wallet address')).toBeFocused();
-    expect(await overflowing(page)).toEqual([]);
-  });
-
-  test('intro: the deck goes through all nine personas, and a dot picks one', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' }); // the deck only turns with motion on
-    await open(page, '/');
-    const dots = page.getByRole('group', { name: 'Sample cards, one per persona' }).getByRole('button');
-    await expect(dots).toHaveCount(9);
-    await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true'); // Realm Hopper first
-    await expect(dots.nth(4)).toHaveAttribute('aria-current', 'true', { timeout: 8000 }); // then the next comes to the front
-    await page.getByRole('button', { name: 'Show the Builder card' }).click();
-    await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
-    const front = page.locator('.gw-fan-slot[data-place="front"]');
-    await expect(front.getByRole('button', { name: 'Sample card, Builder: hold it up close' })).toContainText('S1 · LEGENDARY');
-    await page.waitForTimeout(EVERY_MS + 500); // picked: the deck stays on it for a while
-    await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
-    await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true', { timeout: PICK_PAUSE_MS + EVERY_MS }); // then goes on
-  });
-
-  test('intro: previous / next and a swipe move the deck by hand; a line names the card in front', async ({ page }) => {
-    await open(page, '/');
-    const pick = page.getByRole('region', { name: 'Which one are you?' });
-    const pos = pick.locator('.gw-fan-pos');
-    await expect(pos).toHaveText('Realm Hopper · 4 / 9');
-    await pick.getByRole('button', { name: 'Next card' }).click();
-    await expect(pos).toHaveText('DeFi Pilot · 5 / 9');
-    await pick.getByRole('button', { name: 'Previous card' }).click();
-    await pick.getByRole('button', { name: 'Previous card' }).click();
-    await expect(pos).toHaveText('Day-One Explorer · 3 / 9');
-    // a swipe left on a touch screen brings the next card
-    const fan = pick.locator('.gw-fan');
-    const box = (await fan.boundingBox())!;
-    const y = box.y + box.height / 2;
-    await fan.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, clientX: box.x + box.width * 0.7, clientY: y });
-    await fan.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, clientX: box.x + box.width * 0.3, clientY: y + 6 });
-    await expect(pos).toHaveText('Realm Hopper · 4 / 9');
-    await expect(pick.getByRole('button', { name: 'Show the Builder card' })).toHaveAttribute('title', 'Builder'); // a dot names its card on hover
-  });
-
-  test('intro: under reduced motion the deck still goes on, card by card', async ({ page }) => {
-    await open(page, '/'); // reduced motion (playwright.config)
-    const dots = page.getByRole('group', { name: 'Sample cards, one per persona' }).getByRole('button');
-    await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true');
-    await expect(dots.nth(4)).toHaveAttribute('aria-current', 'true', { timeout: EVERY_MS + 3000 });
-  });
-
-  test('intro: a sample card, marked as one, to hold up close', async ({ page }) => {
-    await open(page, '/');
-    const sample = page.getByRole('button', { name: 'Sample card, Realm Hopper: hold it up close' });
-    await expect(sample).toContainText('A sample. Yours is made from your season.');
-    await sample.click();
-    const up = page.getByRole('dialog', { name: 'Sample card' });
-    await expect(up).toContainText('Realm Hopper');
-    await page.keyboard.press('Escape');
-    await expect(up).toBeHidden();
-  });
-
   test('intro validates the address and opens the recap', async ({ page }) => {
     await open(page, '/');
     await page.getByLabel('Wallet address').fill('not-an-address');
@@ -858,7 +801,7 @@ test.describe('intro and empty', () => {
     await page.getByRole('button', { name: 'Active wallet' }).click();
     await page.getByRole('button', { name: 'Unwrap' }).click();
     await expect(page).toHaveURL(new RegExp(`/s1/${ADDR}`));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Realm Hopper');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Realm Hopper$/);
   });
 
   test('Connect Adena without the extension: install it, then reload; or paste an address', async ({ page }) => {
@@ -882,33 +825,33 @@ test.describe('intro and empty', () => {
 test.describe('Korean', () => {
   test('the toggle switches the page to Korean and remembers it', async ({ page }) => {
     await open(page, `/s1/${ADDR}?fixture=full`);
+    await page.getByRole('button', { name: 'Language: English' }).click();
     await page.getByRole('button', { name: '한국어' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('렐름 호퍼');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/렐름 호퍼$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
     await expect(page.getByRole('region', { name: '시즌 한눈에 보기' })).toContainText('트랜잭션');
     await expect(page.getByText('트랜잭션의 99%가 성공했어요(실패 7건).')).toBeVisible();
     await page.reload();
     await page.locator('[data-hydrated]').waitFor();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('렐름 호퍼');
-    await page.getByRole('button', { name: 'EN' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Realm Hopper');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/렐름 호퍼$/);
+    await page.getByRole('button', { name: '언어: 한국어' }).click();
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Realm Hopper$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
   test('a Korean browser still starts in English; once switched, the story and the share post are Korean', async ({ browser }) => {
     const ctx = await browser.newContext({ locale: 'ko-KR', viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
-    await open(page, '/');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('button', { name: 'Unwrap' })).toBeVisible();
     await open(page, `/s1/${ADDR}?fixture=full`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Realm Hopper');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Realm Hopper$/);
+    await page.getByRole('button', { name: 'Language: English' }).click();
     await page.getByRole('button', { name: '한국어' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('렐름 호퍼');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/렐름 호퍼$/);
     expect(await overflowing(page)).toEqual([]);
     const x = page.getByRole('link', { name: 'X에 공유' }).first();
     expect(decodeURIComponent((await x.getAttribute('href'))!)).toContain('나의 메인넷 시즌 1');
-    await page.getByRole('button', { name: '▶ 스토리로 보기' }).click();
+    await page.getByRole('button', { name: '스토리로 보기' }).click();
     const story = page.getByRole('dialog', { name: '시즌 스토리' });
     await expect(story).toContainText('gno.land에서 보낸 나의 메인넷 시즌 1');
     await page.keyboard.press('ArrowRight');
@@ -1014,6 +957,7 @@ test.describe('yearbook', () => {
     await yearbook(page, { claim: CLAIM, signed: null });
     await open(page, `/s1/${ADDR}?fixture=full`);
     await expect(card(page)).toContainText('Put your persona, Realm Hopper, and your achievements on chain');
+    await expect(card(page)).toContainText('About 0.32 test GNOT');
     await card(page).getByLabel('Your line (optional)').fill('hello, season one');
     await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
     await expect(card(page)).toContainText('Signed on chain as Realm Hopper.');
@@ -1069,7 +1013,7 @@ test.describe('privacy', () => {
     await expect(page.locator('footer')).toContainText('No cookies or trackers');
     await page.locator('footer').getByRole('link', { name: 'Privacy' }).click();
     await expect(page).toHaveURL('/privacy');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What Gno Wrapped knows about you');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What Realm Wrapped knows about you');
     await expect(page.locator('.gw-privacy-item')).toHaveCount(8);
     await expect(page.getByRole('region', { name: 'Server logs' })).toContainText('your IP address');
     await expect(page.getByRole('region', { name: 'Visit counts' })).toContainText('Only the totals are kept: no IP address, wallet address');
@@ -1080,43 +1024,32 @@ test.describe('privacy', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => localStorage.setItem('gw-lang', 'ko'));
     await open(page, '/privacy');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gno Wrapped가 아는 것');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Realm Wrapped가 아는 것');
     await expect(page.locator('footer')).toContainText('쿠키·추적 없음');
     expect(await overflowing(page)).toEqual([]);
   });
 });
 
 test.describe('a persona in detail', () => {
-  test('from /personas: opens over the list as a modal, with its own URL; Esc goes back', async ({ page }) => {
+  test('from /personas: its own page, with its card from the set; next and previous move along', async ({ page }) => {
     await page.goto('/personas');
     await page.locator('.gw-persona-card').first().waitFor();
-    await page.waitForLoadState('networkidle'); // hydrated: the link navigates on the client, so it's intercepted
     await page.getByRole('link', { name: 'Validator: details' }).click();
-    const modal = page.getByRole('dialog', { name: 'Validator' });
-    await expect(modal).toBeVisible();
     await expect(page).toHaveURL('/personas/validator');
-    await expect(modal.getByRole('heading', { level: 1 })).toHaveText('Validator');
-    await expect(modal).toContainText('Checked 2nd, only if none of the 1 before it fit.');
-    await expect(modal.getByRole('heading', { name: 'How Validators spent the season' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Nine personas, one per address' })).toBeAttached(); // the list stays behind
-
-    await modal.getByRole('link', { name: /^Next persona: Day-One Explorer/ }).click();
-    await expect(page).toHaveURL('/personas/day-one-explorer');
-    await expect(page.getByRole('dialog', { name: 'Day-One Explorer' })).toBeVisible();
-    // Next keeps Validator rendered but hidden: its dialog must close, not stay open behind this one
-    await expect(page.locator('dialog[open]')).toHaveCount(1);
-    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
-    await page.keyboard.press('Escape');
-    await expect(page).toHaveURL('/personas'); // the next link replaced the entry, so one Back closes it
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
-    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Validator');
+    await expect(page.getByText('Checked 2nd, only if none of the 1 before it fit.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'How Validators spent the season' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Validator card: hold it up close' })).toBeVisible();
+    await page.getByRole('link', { name: /^Next persona: Day-One Explorer/ }).click();
+    await expect(page).toHaveURL('/personas/day-one-explorer');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Day-One Explorer');
   });
 
   test('a link straight to it is a full page', async ({ page }) => {
     await open(page, '/personas/realm-hopper');
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Realm Hopper');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Realm Hopper$/);
     await expect(page.getByRole('link', { name: '← All personas' })).toHaveAttribute('href', '/personas');
     await expect(page.getByText(/^The top 10% have \d[\d,]* or more different realms called\.$/)).toBeVisible();
     await expect(page.getByText('Anything counted over fewer than 5 addresses is left out; bots are left out too.')).toBeVisible();
@@ -1134,6 +1067,6 @@ test.describe('a persona in detail', () => {
 
   test('an unknown persona is not found', async ({ page }) => {
     await page.goto('/personas/nope');
-    await expect(page.getByText('This page could not be found.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: "There's nothing at this link." })).toBeVisible();
   });
 });

@@ -52,7 +52,7 @@ export function ActivityCalendar({ data, wallets }: { data: WrappedData; wallets
         <span className="gw-hero-num">{fmt(cal.activeDays)}</span>
         <span className="gw-big-line">{c.activeDays(cal.activeDays)}</span>
       </div>
-      <p className="gw-body-strong" style={{ color: '#C9D3F5' }}>
+      <p className="gw-body-strong" style={{ color: 'var(--ink-2)' }}>
         {c.streak(cal.longestStreak)}
       </p>
       </div>

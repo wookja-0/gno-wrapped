@@ -8,17 +8,19 @@ const TOUCH_MS = 900; // a tap lights the cards around it this long
 
 /**
  * Card borders inside `ref` light up around the pointer, the light reaching into nearby cards
- * (globals.css .gw-spotlit), in `color` (the persona's) or a default blue. A mouse or pen lights
+ * (globals.css .gw-spotlit), in `color` (the persona's; `lightColor` on the light theme, where a pale
+ * colour would vanish on white cards) or a default blue. A mouse or pen lights
  * them as it moves; a tap lights them briefly. Each card gets the pointer's position relative to
  * itself as --mx/--my. Off under prefers-reduced-motion.
  */
-export function useSpotlight(ref: RefObject<HTMLElement | null>, color?: string) {
+export function useSpotlight(ref: RefObject<HTMLElement | null>, color?: string, lightColor?: string) {
   const reduced = useReducedMotion();
   useEffect(() => {
     const root = ref.current;
     if (!root || reduced) return;
     root.classList.add('gw-spotlit');
     if (color) root.style.setProperty('--spot', color);
+    if (lightColor) root.style.setProperty('--spot-l', lightColor);
     let frame = 0, x = -1e4, y = -1e4;
     let fade: ReturnType<typeof setTimeout> | undefined;
     const paint = () => {
@@ -51,7 +53,8 @@ export function useSpotlight(ref: RefObject<HTMLElement | null>, color?: string)
       window.removeEventListener('scroll', schedule);
       root.classList.remove('gw-spotlit');
       root.style.removeProperty('--spot');
+      root.style.removeProperty('--spot-l');
       delete root.dataset.spot;
     };
-  }, [ref, reduced, color]);
+  }, [ref, reduced, color, lightColor]);
 }

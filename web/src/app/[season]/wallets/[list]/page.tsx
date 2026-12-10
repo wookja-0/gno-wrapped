@@ -9,7 +9,7 @@ import { combine, isEmpty, parseAddresses, WALLETS_MAX, type Wallet } from '@/li
 type Props = PageProps<'/[season]/wallets/[list]'>;
 
 export const metadata: Metadata = {
-  title: 'Your wallets, together · Gno Wrapped',
+  title: 'Your wallets, together · Realm Wrapped',
   robots: { index: false },
 };
 

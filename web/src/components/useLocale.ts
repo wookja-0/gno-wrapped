@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
-import { COPY, type Copy, type Locale } from '@/lib/i18n';
+import { COPY, LOCALE_TAGS, LOCALES, type Copy, type Locale } from '@/lib/i18n';
 
-// The visitor's language: what they picked (localStorage), else English, whatever the browser's
-// language. The server always renders English; a saved choice applies after hydration.
+// The visitor's language: what they picked (localStorage), else English, for everyone, whatever the
+// browser's language or where they are. The server renders English; a saved pick applies after hydration.
 const KEY = 'gw-lang';
 const listeners = new Set<() => void>();
 
 function read(): Locale {
   try {
     const v = localStorage.getItem(KEY);
-    if (v === 'en' || v === 'ko') return v;
+    if (v && (LOCALES as string[]).includes(v)) return v as Locale;
   } catch {
     // storage blocked: English
   }
@@ -34,6 +34,6 @@ export const useCopy = (): Copy => COPY[useLocale()];
 /** Keeps <html lang> in step with the language (rendered once, in the root layout). */
 export function HtmlLang() {
   const locale = useLocale();
-  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+  useEffect(() => { document.documentElement.lang = LOCALE_TAGS[locale]; }, [locale]);
   return null;
 }

@@ -15,13 +15,19 @@ import {
 
 export type Locale = 'en' | 'ko';
 export const LOCALES: Locale[] = ['en', 'ko'];
-export const LOCALE_NAMES: Record<Locale, string> = { en: 'EN', ko: '한국어' };
+/** Each language in itself, for the menu; `LOCALE_SHORT` for the closed menu on a phone. */
+export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', ko: '한국어' };
+export const LOCALE_SHORT: Record<Locale, string> = { en: 'EN', ko: 'KO' };
+/** <html lang>. */
+export const LOCALE_TAGS: Record<Locale, string> = { en: 'en', ko: 'ko' };
 
 const n = (s: Season) => s.id.replace(/^s/i, '');
 
 const en = {
   // chrome
-  viewOnGnoscan: 'View on Gnoscan', share: 'Share', home: 'Gno Wrapped home', language: 'Language',
+  viewOnGnoscan: 'View on Gnoscan', share: 'Share', home: 'Realm Wrapped home', language: 'Language',
+  siteNav: 'Site', navPersonas: 'Personas', navSeason: 'Season', themeToDark: 'Dark theme', themeToLight: 'Light theme',
+  notFoundTitle: "There's nothing at this link.", notFoundText: 'It may have been typed wrong, or the page has moved. Your recap is one address away.', notFoundHome: 'Go to Realm Wrapped',
   dataAsOf: (d: string) => `Data as of ${d} · `, builtFrom: 'Built from public on-chain data', finalResults: 'Final results',
   updatedLive: 'Updated live', source: 'Source', noTrackers: 'No cookies or trackers', privacyLink: 'Privacy', unwrapAnother: 'Unwrap another address', full: 'FULL', short: 'SHORT',
   openOnGnoscan: (what: string) => `Open ${what} on Gnoscan`,
@@ -32,11 +38,39 @@ const en = {
   date: fmtDate, short_: fmtShort, week: weekRange, month: (m: number) => MONTHS[m], badge: (title: string) => `${title} badge`,
 
   // intro
-  introTitle: (s: Season) => `Your Mainnet Season ${n(s)} on gno.land`,
-  introLede: 'Your first season on gno.land mainnet, unwrapped: when you arrived, the realms you called, your swaps, your gas and your persona.',
-  connectAdena: 'Connect Adena', orPaste: 'or paste an address', walletAddress: 'Wallet address', unwrap: 'Unwrap',
+  heroTop: (s: Season) => `gno.land Mainnet Season ${n(s)}`, heroMain: 'Unwrapped',
+  heroSubNumbers: (a: number, t: number) => `${fmt(a)} addresses and ${fmt(t)} transactions so far. Here's how the season went, and where yours fits in.`,
+  heroSub: "Here's how the season went on gno.land mainnet, and where yours fits in.",
+  addrPlaceholder: 'Paste a g1… address',
+  bandAction: 'Find my season',
+  numTitle: 'A first season on mainnet, in numbers',
+  numAddresses: 'addresses showed up on mainnet', numTransactions: 'transactions went through', numDeployed: 'realms were deployed',
+  numArrivalsNote: 'New addresses, day by day', numTxsNote: 'Transactions, day by day', numCalledNote: (x: number) => `and ${fmt(x)} different realms were called`,
+  topTitle: 'Top 5 realms of the season', topCalls: 'Calls', topCallers: 'Addresses that called it',
+  topShare: (pct: number) => `${pct}% of every transaction this season`,
+  topRowAddrs: (n: string) => `${n} addresses`, codeCopy: 'Copy path', codeCopied: 'Copied', codeMostCalled: '// called most', codeOnGnoweb: 'Read it on gno.land',
+  codeRank: (k: number, addrs: string) => `// #${k} of the season · ${addrs} addresses called it`,
+  crowdTitle: 'Who showed up',
+  crowdMedian: (txs: number, days: number) => `Typically ${fmt(txs)} ${plural(txs, 'transaction', 'transactions')} over ${fmt(days)} ${plural(days, 'day', 'days')}`,
+  crowdDays: (txs: string, days: number) => `${txs} transactions over ${days} days, day by day`,
+  setTitle: (season: string) => `The Season ${season} set`,
+  setText: 'Nine cards, one per persona, from the season\'s real numbers. The fewer addresses got a persona, the rarer its card. Open your recap to get yours.',
+  setAddresses: 'Addresses', setMedianTxs: 'Median transactions', setMedianDays: 'Median active days', setMostEarned: 'Most earned',
+  setCardOpen: (title: string) => `${title} card: hold it up close`, setCardTitle: 'A card from the set',
+  busiest: (d: string) => `transactions on ${fmtDate(d)}, the busiest day of the season`,
+  ybCountLine: (x: number): [string, string, string] => x === 0
+    ? ['Nobody has signed the Season 1 yearbook yet. Yours could be the first line.', '', '']
+    : ['The Season 1 yearbook has been signed ', fmt(x), x === 1 ? ' time, checked on chain.' : ' times, each checked on chain.'],
+  ybOpenRealm: 'See the yearbook on gnoweb',
+  howTitle: 'Your season, then your signature',
+  howText: 'Open your recap from real mainnet activity, share it without your address, and sign the yearbook. The chain checks your persona before it takes your line.',
+  closeTitle: 'A season is made by the people who showed up.',
+  closeText: 'Open yours, and leave your line in the yearbook.',
+  winAlt: "A recap's top: the persona Realm Hopper, its pixel badge and its rank",
+  winCaption: 'A sample recap, from made-up activity.',
+  connectAdena: 'Connect Adena', walletAddress: 'Wallet address', unwrap: 'Unwrap',
   trySample: 'Try a sample:', sampleActive: 'Active wallet', sampleEmpty: 'No activity',
-  meetPersonas: 'Meet the 9 season personas →', seeSeason: 'See the whole season →',
+  meetPersonas: 'Meet the 9 season personas →',
   errEmpty: 'Paste a g1… address first.', errInvalid: "That doesn't look like a gno.land address. It starts with g1 and is 40 characters long.",
   errAdenaRead: "Couldn't read an address from Adena. Paste it below instead.", errAdenaCancel: 'Adena connection was cancelled. Try again, or paste your address below.',
   errAdenaLocked: 'Adena is locked. Unlock it and try again, or paste your address below.',
@@ -53,7 +87,7 @@ const en = {
 
   // privacy page
   privacy: {
-    pill: 'PRIVACY', title: 'What Gno Wrapped knows about you',
+    title: 'What Realm Wrapped knows about you',
     lede: 'Very little. It reads public gno.land chain data and shows it back to you. There are no accounts, cookies or trackers.',
     sections: [
       ['No cookies, no trackers', 'The site sets no cookies and loads no analytics scripts, ads or other third-party scripts. Your browser talks only to this site; fonts and icons are served from here too.'],
@@ -82,6 +116,7 @@ const en = {
   ybMessage: 'Your line (optional)', ybPlaceholder: 'Leave a line for the yearbook', ybSign: 'Sign with Adena', ybSigning: 'Waiting for Adena…',
   ybPublic: 'Your signature and your line are public and permanent.',
   ybTestnet: 'Signed on the gno.land testnet (Onyx): the fee is paid in test GNOT.', ybFaucet: 'Get test GNOT',
+  ybCost: 'About 0.32 test GNOT: a fee under 0.01, and a 0.31 storage deposit held while your signature stays on chain.',
   ybSigned: (persona: string) => `Signed on chain as ${persona}.`, ybView: 'See it on gnoweb',
   ybErrAccount: (a: string) => `Adena is on ${a}. Switch to this recap's address in Adena to sign it.`,
   ybErrCancel: 'Signing was cancelled.', ybErrLocked: 'Adena is locked. Unlock it and try again.',
@@ -90,7 +125,6 @@ const en = {
   ybErrFailed: "The signature didn't go through. Try again.",
   errWalletDup: 'That wallet is already here.', errWalletsMax: (max: number) => `Up to ${max} wallets at a time.`,
   introSeveral: 'Several wallets? Paste their addresses separated by commas.',
-  introPick: 'Which one are you?', introPickLede: 'Nine personas, picked from what you did on gno.land this season.',
   introPickCta: 'Find your persona',
   statActiveDays: 'Active days', statStreak: 'Longest streak', statDays: (x: number) => `${fmt(x)} ${plural(x, 'day', 'days')}`,
   combinedRealms: 'Most-called realms across your wallets', combinedAchievements: 'Achievements, by wallet',
@@ -102,7 +136,7 @@ const en = {
   emptyLive: "No on-chain moves from this address yet. Make your first one on gno.land and there'll be something to unwrap.",
   emptyFinal: (label: string) => `This address made no on-chain moves in Mainnet ${label}, which is now over.`,
   emptyLiveNote: 'New activity shows up within a minute.', tryAnother: 'Try another address', ready: 'READY',
-  notYet: 'NOT YET', noActivity: 'NO ACTIVITY', seasonLabel: (s: string) => `Season ${s.replace(/^s/i, '')}`,
+  seasonLabel: (s: string) => `Season ${s.replace(/^s/i, '')}`,
 
   // persona copy
   personaTitle: (id: string, fallback: string) => fallback || id,
@@ -110,13 +144,15 @@ const en = {
   personaWhy, personaRankText, personaRule: personaRuleText,
   rankedBy: (m: RankMetric) => `ranked by ${RANK_METRIC[m]}`, rankedByFull: (m: RankMetric) => `Ranked by ${RANK_METRIC[m]}.`,
   topPct: (r: Parameters<typeof rankTopPct>[0]) => `top ${rankTopPct(r)}%`,
+  rankBig: (rank: number) => `#${fmt(rank)}`, rankOf: (of: number, id: string, title: string) => `of ${fmt(of)} ${PERSONA_PLURAL[id] ?? title}`,
   noRanking: (id: string) => (id === 'validator' ? 'No ranking: registering is the whole of it.' : 'No ranking: everyone here is just getting started.'),
   seasonPersona: (shared: boolean) => (shared ? 'Season persona' : 'Your season persona'), howPersonasWork: 'How personas work ↗',
-  playStory: (shared: boolean) => (shared ? '▶ Play the story' : '▶ Play your story'),
+  playStory: (shared: boolean) => (shared ? 'Play the story' : 'Play your story'),
 
   // headline stats (page + image download)
   statTransactions: 'Transactions', statArrived: 'Arrived on mainnet', statDay: (x: number | string) => `Day ${x}`,
   statDeployed: 'Realms deployed', statSwaps: 'Swaps on GnoSwap', statGas: 'Gas spent', statRank: summaryRank,
+  statGasPer: (x: string) => `${x} GNOT per transaction`, seasonSwapsNote: (x: string) => `About ${x} a day`,
   glance: 'Season at a glance',
 
   // achievements, arrival, timeline
@@ -130,11 +166,9 @@ const en = {
   downloadCard: 'Download card',
   cardTitle: 'Your card', cardOpen: 'Your card: hold it up close',
   sharedCardTitle: 'Season card', sharedCardOpen: 'Season card: hold it up close',
-  sampleCardTitle: 'Sample card', sampleCardOpen: (title: string) => `Sample card, ${title}: hold it up close`,
-  sampleDeck: 'Sample cards, one per persona', sampleShow: (title: string) => `Show the ${title} card`,
-  samplePrev: 'Previous card', sampleNext: 'Next card', samplePos: (title: string, n: number, of: number) => `${title} · ${n} / ${of}`, sampleCardNote: 'A sample. Yours is made from your season.',
   cardFlip: 'Turn the card over', cardHint: 'Tap the card to turn it over. Tap outside it to put it back.',
   linkPreview: 'How your link shows on X and Discord', shareGroup: 'Share', saveGroup: 'Save',
+  againTitle: 'Another wallet?', againText: "Open another address's season from the start, or paste several to add them up.",
   achievement: (id: AchievementId) => ACHIEVEMENTS[id],
   milestone: (id: MilestoneId) => MILESTONES[id], firstTransaction: 'First transaction', timelineLabel: 'Season timeline',
   nextUpTitle: 'Next up', nextUpLede: 'Still in reach before the season ends.', progressText: (p: Progress) => progressText(p),
@@ -193,7 +227,7 @@ const en = {
   downloadImage: 'Download image', shareHint: 'The link and images never show your address.',
   copied: 'Copied — paste it in Discord', linkCopied: 'Link copied', copyFailed: "Couldn't copy", saved: (f: string) => `Saved ${f}`,
   saveFailed: "Couldn't save the image", sharePost,
-  getYourOwn: 'Get your own Gno Wrapped', unwrapOwn: 'Unwrap your own',
+  getYourOwn: 'Get your own Realm Wrapped', unwrapOwn: 'Unwrap your own',
   sharedLede: (s: Season) => `Someone shared their Mainnet Season ${n(s)} on gno.land with you. Paste your address or connect Adena to unwrap yours.`,
   shareCardAlt: (title: string, x: number) => `Share card: ${title}, ${fmt(x)} transactions`,
 
@@ -221,12 +255,13 @@ const en = {
   medianTxs: 'Transactions (median)', medianDays: 'Active days (median)', busiestTime: 'Busiest time of day (your time zone)',
   realmsTheyUsed: 'Realms they called most', ofThem: (x: number) => `${fmt(x)} of them`,
   achievementsTheyHold: 'Achievements they hold', heldBy: (pct: string) => `${pct} of them`,
+  pdHours: (tz: string) => `When they were on chain (${tz})`,
   top10Line: (n: number, m: RankMetric) => `The top 10% have ${fmt(n)} or more ${RANK_METRIC[m]}.`,
   fewerThan5: 'fewer than 5', smallGroups: 'Anything counted over fewer than 5 addresses is left out; bots are left out too.',
   prevPersona: 'Previous persona', nextPersona: 'Next persona', personaStatsNone: 'No stats yet.',
 
   // personas page
-  personasPill: 'SEASON PERSONAS', personasTitle: 'Nine personas, one per address',
+  personasTitle: 'Nine personas, one per address',
   personasLede: "Your persona isn't a score or a rank. It's one label picked from your on-chain activity this season: the rules below are checked in order, and the first one that fits is yours.",
   personasUnavailable: "Persona data isn't available right now.",
   ofAddresses: (pct: number) => `${pct.toFixed(1)}% of addresses`,
@@ -364,7 +399,9 @@ function koSharePost(d: WrappedData): string {
 
 const ko: Copy = {
   ...en,
-  viewOnGnoscan: 'Gnoscan에서 보기', share: '공유', home: 'Gno Wrapped 홈', language: '언어',
+  viewOnGnoscan: 'Gnoscan에서 보기', share: '공유', home: 'Realm Wrapped 홈', language: '언어',
+  siteNav: '사이트', navPersonas: '페르소나', navSeason: '시즌', themeToDark: '어두운 화면', themeToLight: '밝은 화면',
+  notFoundTitle: '이 링크에는 아무것도 없어요.', notFoundText: '주소가 잘못 입력됐거나 페이지가 옮겨졌을 수 있어요. 내 리캡은 주소 하나면 열려요.', notFoundHome: 'Realm Wrapped로 가기',
   dataAsOf: (d) => `${d} 기준 · `, builtFrom: '공개 온체인 데이터로 만들었어요', finalResults: '최종 결과', updatedLive: '실시간 반영',
   noTrackers: '쿠키·추적 없음', privacyLink: '개인정보',
   source: '소스', unwrapAnother: '다른 주소 열어보기', full: '전체', short: '줄이기', openOnGnoscan: (w) => `Gnoscan에서 ${w} 열기`,
@@ -373,11 +410,39 @@ const ko: Copy = {
   countdown: (s, left) => (left === 0 ? `메인넷 시즌 ${n(s)} 마지막 날` : `메인넷 시즌 ${n(s)} 종료까지 ${fmt(left)}일`),
   date: koDate, short_: koShort, week: koWeek, month: (m) => `${m + 1}월`, badge: (t) => `${t} 배지`,
 
-  introTitle: (s) => `gno.land에서 보낸 나의 메인넷 시즌 ${n(s)}`,
-  introLede: 'gno.land 메인넷 첫 시즌을 돌아봐요. 언제 처음 왔는지, 어떤 렐름을 썼는지, 스왑과 가스, 그리고 나의 페르소나까지.',
-  connectAdena: 'Adena 연결', orPaste: '또는 주소 붙여넣기', walletAddress: '지갑 주소', unwrap: '열어보기',
+  heroTop: (s) => `gno.land 메인넷 시즌 ${n(s)}`, heroMain: '결산',
+  heroSubNumbers: (a, t) => `지금까지 주소 ${fmt(a)}개, 트랜잭션 ${fmt(t)}건. 이번 시즌이 어땠는지, 그 안에서 내 자리는 어디인지 확인해 보세요.`,
+  heroSub: 'gno.land 메인넷의 이번 시즌이 어땠는지, 그 안에서 내 자리는 어디인지 확인해 보세요.',
+  addrPlaceholder: 'g1… 주소 붙여넣기',
+  bandAction: '내 시즌 찾기',
+  numTitle: '숫자로 본 메인넷의 첫 시즌',
+  numAddresses: '개 주소가 메인넷에 왔어요', numTransactions: '건의 트랜잭션이 처리됐어요', numDeployed: '개 realm이 배포됐어요',
+  numArrivalsNote: '하루하루 새로 온 주소', numTxsNote: '하루하루 처리된 트랜잭션', numCalledNote: (x) => `서로 다른 realm ${fmt(x)}개가 호출됐어요`,
+  topTitle: '시즌 Top 5 realm', topCalls: '호출', topCallers: '호출한 주소',
+  topShare: (pct) => `이번 시즌 전체 트랜잭션의 ${pct}%`,
+  topRowAddrs: (n) => `주소 ${n}개`, codeCopy: '경로 복사', codeCopied: '복사됨', codeMostCalled: '// 가장 많이 호출됨', codeOnGnoweb: 'gno.land에서 코드 보기',
+  codeRank: (k, addrs) => `// 시즌 ${k}위 · 주소 ${addrs}개가 호출`,
+  crowdTitle: '누가 함께했을까',
+  crowdMedian: (txs, days) => `보통 ${fmt(days)}일 동안 트랜잭션 ${fmt(txs)}건`,
+  crowdDays: (txs, days) => `${days}일 동안 트랜잭션 ${txs}건, 하루씩`,
+  setTitle: (season) => `시즌 ${season} 카드 세트`,
+  setText: '페르소나마다 한 장씩, 시즌의 실제 숫자로 만든 아홉 장의 카드예요. 받은 주소가 적을수록 희귀한 카드예요. 리캡을 열면 내 카드를 받아요.',
+  setAddresses: '주소', setMedianTxs: '트랜잭션 중앙값', setMedianDays: '활동일 중앙값', setMostEarned: '가장 많이 얻은 업적',
+  setCardOpen: (title) => `${title} 카드: 가까이 보기`, setCardTitle: '세트의 카드',
+  busiest: (d) => `건의 트랜잭션, ${koDate(d)}이 시즌에서 가장 바빴던 날`,
+  ybCountLine: (x) => x === 0
+    ? ['아직 시즌 1 졸업앨범에 서명한 사람이 없어요. 첫 줄의 주인공이 되어 보세요.', '', '']
+    : ['시즌 1 졸업앨범에 ', `${fmt(x)}명`, '이 서명했어요. 모두 체인이 확인한 서명이에요.'],
+  ybOpenRealm: 'gnoweb에서 졸업앨범 보기',
+  howTitle: '내 시즌, 그리고 내 서명',
+  howText: '실제 메인넷 기록으로 리캡을 열고, 주소 없이 공유하고, 졸업앨범에 서명하세요. 체인이 페르소나를 확인한 뒤에 한 줄을 받아요.',
+  closeTitle: '시즌은 함께한 사람들이 만들어요.',
+  closeText: '내 시즌을 열고, 졸업앨범에 한 줄을 남기세요.',
+  winAlt: '리캡 첫 화면: 렐름 호퍼 페르소나와 픽셀 배지, 순위',
+  winCaption: '가상의 활동으로 만든 예시 리캡이에요.',
+  connectAdena: 'Adena 연결', walletAddress: '지갑 주소', unwrap: '열어보기',
   trySample: '샘플 보기:', sampleActive: '활발한 지갑', sampleEmpty: '활동 없음',
-  meetPersonas: '시즌 페르소나 9종 보기 →', seeSeason: '시즌 전체 보기 →',
+  meetPersonas: '시즌 페르소나 9종 보기 →',
   errEmpty: '먼저 g1… 주소를 붙여넣어 주세요.', errInvalid: 'gno.land 주소가 아닌 것 같아요. g1으로 시작하는 40자 주소예요.',
   errAdenaRead: 'Adena에서 주소를 읽지 못했어요. 아래에 직접 붙여넣어 주세요.', errAdenaCancel: 'Adena 연결이 취소됐어요. 다시 시도하거나 아래에 주소를 붙여넣어 주세요.',
   errAdenaLocked: 'Adena가 잠겨 있어요. 잠금을 풀고 다시 시도하거나 아래에 주소를 붙여넣어 주세요.',
@@ -393,7 +458,7 @@ const ko: Copy = {
   or: '또는', adenaSteps: '순서',
 
   privacy: {
-    pill: 'PRIVACY', title: 'Gno Wrapped가 아는 것',
+    title: 'Realm Wrapped가 아는 것',
     lede: '거의 없어요. 공개된 gno.land 체인 데이터를 읽어서 보여줄 뿐이에요. 계정도, 쿠키도, 추적 도구도 없어요.',
     sections: [
       ['쿠키·추적 도구 없음', '쿠키를 만들지 않고, 분석 스크립트·광고·외부 스크립트도 불러오지 않아요. 브라우저는 이 사이트하고만 통신하고, 폰트와 아이콘도 이 사이트에서 내려받아요.'],
@@ -421,6 +486,7 @@ const ko: Copy = {
   ybMessage: '남길 한 줄 (선택)', ybPlaceholder: '졸업앨범에 남길 한 줄', ybSign: 'Adena로 서명', ybSigning: 'Adena 승인 대기 중…',
   ybPublic: '서명과 한 줄은 영구히 공개돼요.',
   ybTestnet: 'gno.land 테스트넷(Onyx)에 서명해요. 수수료는 테스트 GNOT로 내요.', ybFaucet: '테스트 GNOT 받기',
+  ybCost: '약 0.32 테스트 GNOT가 들어요. 수수료는 0.01 미만이고, 저장 보증금 약 0.31은 서명이 체인에 남아 있는 동안 잠겨요.',
   ybSigned: (persona) => `${persona} 페르소나로 체인에 서명했어요.`, ybView: 'gnoweb에서 보기',
   ybErrAccount: (a) => `Adena가 ${a} 계정이에요. Adena에서 이 리캡의 주소로 바꾼 뒤 서명해 주세요.`,
   ybErrCancel: '서명이 취소됐어요.', ybErrLocked: 'Adena가 잠겨 있어요. 잠금을 풀고 다시 시도해 주세요.',
@@ -429,7 +495,6 @@ const ko: Copy = {
   ybErrFailed: '서명이 처리되지 않았어요. 다시 시도해 주세요.',
   errWalletDup: '이미 추가한 지갑이에요.', errWalletsMax: (max) => `한 번에 최대 ${max}개까지예요.`,
   introSeveral: '지갑이 여러 개라면 주소를 쉼표로 구분해 붙여넣으세요.',
-  introPick: '나는 어떤 페르소나일까?', introPickLede: '이번 시즌 gno.land 활동으로 정해지는 9가지 페르소나예요.',
   introPickCta: '내 페르소나 찾기',
   statActiveDays: '활동일', statStreak: '최장 연속', statDays: (x) => `${fmt(x)}일`,
   combinedRealms: '지갑 전체에서 가장 많이 호출한 렐름', combinedAchievements: '지갑별 업적',
@@ -459,6 +524,7 @@ const ko: Copy = {
     }
     return '';
   },
+  rankBig: (rank) => `${fmt(rank)}위`, rankOf: (of, id, title) => `${koTitle(id, title)} ${fmt(of)}명 중`,
   personaRankText: (d) => (d.personaRank && d.persona ? `${koTitle(d.persona.id, d.persona.title)} ${fmt(d.personaRank.of)}명 중 ${fmt(d.personaRank.rank)}위` : null),
   personaRule: (r: PersonaRule) => {
     switch (r.kind) {
@@ -474,9 +540,10 @@ const ko: Copy = {
   rankedBy: (m) => `${KO_METRIC[m]} 기준`, rankedByFull: (m) => `${KO_METRIC[m]} 기준으로 순위를 매겨요.`,
   topPct: (r) => `상위 ${rankTopPct(r)}%`, noRanking: (id) => (id === 'validator' ? '순위 없음: 등록 자체가 전부예요.' : '순위 없음: 다들 막 시작했어요.'),
   seasonPersona: (shared) => (shared ? '시즌 페르소나' : '나의 시즌 페르소나'), howPersonasWork: '페르소나 기준 보기 ↗',
-  playStory: () => '▶ 스토리로 보기',
+  playStory: () => '스토리로 보기',
 
   statTransactions: '트랜잭션', statArrived: '메인넷 도착', statDay: (x) => `${x}일차`, statDeployed: '배포한 렐름', statSwaps: 'GnoSwap 스왑',
+  statGasPer: (x) => `트랜잭션당 ${x} GNOT`, seasonSwapsNote: (x) => `하루 평균 ${x}건`,
   statGas: '쓴 가스', statRank: (p) => (p >= 90 ? { value: `상위 ${Math.max(1, 100 - p)}%`, label: '가장 활발한 주소' } : { value: `${p}%`, label: '활동량 백분위' }),
   glance: '시즌 한눈에 보기',
 
@@ -490,10 +557,8 @@ const ko: Copy = {
   downloadCard: '카드 저장', achievement: (id) => KO_ACH[id],
   cardTitle: '내 카드', cardOpen: '내 카드: 가까이 보기',
   sharedCardTitle: '시즌 카드', sharedCardOpen: '시즌 카드: 가까이 보기',
-  sampleCardTitle: '샘플 카드', sampleCardOpen: (title) => `샘플 카드, ${title}: 가까이 보기`,
-  sampleDeck: '페르소나별 샘플 카드', sampleShow: (title) => `${title} 카드 보기`,
-  samplePrev: '이전 카드', sampleNext: '다음 카드', samplePos: (title, n, of) => `${title} · ${n} / ${of}`, sampleCardNote: '샘플이에요. 내 카드는 내 시즌 기록으로 만들어져요.',
   cardFlip: '카드 뒤집기', cardHint: '카드를 누르면 뒤집혀요. 바깥을 누르면 닫혀요.',
+  againTitle: '다른 지갑도 있나요?', againText: '다른 주소의 시즌을 처음부터 열거나, 여러 주소를 붙여넣어 합쳐 보세요.',
   linkPreview: '링크를 공유하면 X와 Discord에 이렇게 보여요', shareGroup: '공유하기', saveGroup: '저장하기',
   milestone: (id) => KO_MILESTONE[id], firstTransaction: '첫 트랜잭션', timelineLabel: '시즌 타임라인',
   nextUpTitle: '다음 업적', nextUpLede: '시즌이 끝나기 전에 아직 얻을 수 있어요.',
@@ -573,7 +638,7 @@ const ko: Copy = {
   shareTitle: '나의 Wrapped 공유하기', shareToX: 'X에 공유', copyDiscord: '디스코드용 복사', copyLink: '링크 복사', downloadImage: '이미지 저장',
   shareHint: '링크와 이미지에는 주소가 절대 나오지 않아요.', copied: '복사했어요. 디스코드에 붙여넣으세요', linkCopied: '링크를 복사했어요',
   copyFailed: '복사하지 못했어요', saved: (f) => `${f} 저장했어요`, saveFailed: '이미지를 저장하지 못했어요', sharePost: koSharePost,
-  getYourOwn: '나의 Gno Wrapped 만들기', unwrapOwn: '내 것 열어보기',
+  getYourOwn: '나의 Realm Wrapped 만들기', unwrapOwn: '내 것 열어보기',
   sharedLede: (s) => `누군가 gno.land 메인넷 시즌 ${n(s)}을 공유했어요. 주소를 붙여넣거나 Adena를 연결해서 내 것도 열어보세요.`,
   shareCardAlt: (title, x) => `공유 카드: ${title}, 트랜잭션 ${fmt(x)}건`,
 
@@ -620,11 +685,12 @@ const ko: Copy = {
   medianTxs: '트랜잭션 (중앙값)', medianDays: '활동일 (중앙값)', busiestTime: '가장 많이 활동한 시간대 (내 시간대 기준)',
   realmsTheyUsed: '가장 많이 쓴 렐름', ofThem: (x) => `${fmt(x)}명`,
   achievementsTheyHold: '많이 가진 업적', heldBy: (pct) => `${pct} 보유`,
+  pdHours: (tz) => `활동한 시간대 (${tz})`,
   top10Line: (n, m) => `상위 10%는 ${KO_METRIC[m]} ${fmt(n)} 이상이에요.`,
   fewerThan5: '5명 미만', smallGroups: '5명 미만인 항목과 봇은 빼고 보여줘요.',
   prevPersona: '이전 페르소나', nextPersona: '다음 페르소나', personaStatsNone: '아직 통계가 없어요.',
 
-  personasPill: 'SEASON PERSONAS', personasTitle: '주소마다 하나, 페르소나 9종',
+  personasTitle: '주소마다 하나, 페르소나 9종',
   personasLede: '페르소나는 점수나 순위가 아니에요. 이번 시즌 온체인 활동으로 고른 이름표 하나예요. 아래 규칙을 순서대로 확인해서 처음 맞는 것이 내 페르소나예요.',
   personasUnavailable: '지금은 페르소나 데이터를 불러올 수 없어요.',
   ofAddresses: (p) => `주소의 ${p.toFixed(1)}%`,

@@ -1,5 +1,5 @@
 /**
- * Pixel art and backgrounds, ported from the handoff's {Main,SummaryExport,ShareCardOG}.dc.html.
+ * The pixel art: the persona badges (24x24 medallions) and the achievement icons (8x8).
  * Bitmaps are string rows; each character maps to a palette color ('.' = transparent).
  */
 
@@ -19,41 +19,6 @@ export function artSvg(arts: { art: Art; x: number; y: number }[], w: number, h:
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" shape-rendering="crispEdges">${rects.join('')}</svg>`)}`;
 }
 
-// ---------- wordmark (5x5 font) ----------
-
-const FONT: Record<string, string[]> = {
-  G: ['.###.', '#....', '#.###', '#...#', '.###.'],
-  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#'],
-  O: ['.###.', '#...#', '#...#', '#...#', '.###.'],
-  W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'],
-  R: ['####.', '#...#', '####.', '#..#.', '#...#'],
-  A: ['.###.', '#...#', '#####', '#...#', '#...#'],
-  P: ['####.', '#...#', '####.', '#....', '#....'],
-  E: ['#####', '#....', '####.', '#....', '#####'],
-  D: ['####.', '#...#', '#...#', '#...#', '####.'],
-  ' ': ['.', '.', '.', '.', '.'],
-  '*': ['o', '.', '.', '.', '.'],
-};
-
-/** Letters for "GNO WRAPPED*". shadow = every lit pixel in the drop-shadow color (Satori has no filter). */
-export function wordmark(p: number, opts: { twoLines?: boolean; shadow?: boolean } = {}): Art[][] {
-  const mk = (word: string, color: string) =>
-    [...word].map((ch) => pix(FONT[ch], opts.shadow ? { '#': '#1A2A78', o: '#1A2A78' } : { '#': color, o: '#FF8A3D' }, p));
-  const gno = mk('GNO', '#4C95FF');
-  const wr = [...mk('WRAPPED', '#F4F6FF'), ...mk('*', '#F4F6FF')];
-  return opts.twoLines ? [gno, wr] : [[...gno, ...mk(' ', '#000'), ...wr]];
-}
-
-// ---------- sprites ----------
-
-export const rocket = pix([
-  '....W....', '...WWS...', '..WWWWS..', '..WLBBS..', '..WBBBS..',
-  '..WWWWS..', '..WWWWS..', '.fWWWWSf.', 'ffWWWWSff', 'f..ddd..f',
-], { W: '#F4F6FF', S: '#B9C3EA', L: '#BFD8FF', B: '#3D8BFF', f: '#1F6BFF', d: '#5A6696' }, 5);
-
-
-// ---------- persona badges v2 ----------
-// 24x24 medallion + 14x14 symbol, from the design canvas page "Persona badges v2".
 // Edit a symbol here; the rim, field and 1px outline are computed. H/M/D = persona hi/mid/dark,
 // W white, S white shade, O/o orange, Y yellow, N navy.
 
@@ -204,7 +169,8 @@ function composeBadge(symbol: string[]): string[] {
   return grid.map((r) => r.map((c) => c ?? '.').join(''));
 }
 
-function mix(a: string, b: string, t: number): string {
+/** a + (b - a) * t, for two #RRGGBB colours. */
+export function mix(a: string, b: string, t: number): string {
   const ch = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
   return '#' + [0, 1, 2].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t).toString(16).padStart(2, '0').toUpperCase()).join('');
 }
@@ -237,113 +203,6 @@ export const badge = (p: number) => personaBadge('', p);
 /** Symbol rows, for tests. */
 export const personaSymbolRows = (id: string) => SYMBOLS[id] ?? [];
 
-/**
- * Hero orbit: 12 dashes on a 1px ring in a 34x34 box (the badge sits at 5,5), as horizontal runs
- * in grid units. Lit top-left like the rim.
- */
-export function personaOrbit(id: string): { x: number; y: number; w: number; color: string; opacity: number }[] {
-  const c = personaColors(id), n = 34, ctr = 16.5;
-  const cell = (x: number, y: number): [string, number] | null => {
-    const d = Math.hypot(x - ctr, y - ctr);
-    if (d <= 14.7 || d > 15.7) return null;
-    const a = Math.atan2(y - ctr, x - ctr);
-    if (Math.floor((a + Math.PI) / (Math.PI / 12)) % 2 !== 0) return null;
-    return x + y < 2 * ctr ? [c.hi, 0.85] : [c.mid, 0.7];
-  };
-  const runs: { x: number; y: number; w: number; color: string; opacity: number }[] = [];
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n;) {
-      const v = cell(x, y);
-      if (!v) { x++; continue; }
-      let w = 1;
-      while (x + w < n) { const u = cell(x + w, y); if (!u || u[0] !== v[0] || u[1] !== v[1]) break; w++; }
-      runs.push({ x, y, w, color: v[0], opacity: v[1] });
-      x += w;
-    }
-  }
-  return runs;
-}
-
-export const pump = pix([
-  '.WWWWWW...', '.WBBBBW...', '.WBBBBWf..', '.WWWWWW.f.', '.WWWWWW..f',
-  '.WWOWWW..f', '.WWWWWW..f', '.WWWWWW.ff', '.WWWWWWff.', 'WWWWWWWW..',
-], { W: '#F4F6FF', B: '#3D8BFF', f: '#7DB3FF', O: '#FF8A3D' }, 6);
-
-export const door = pix(['BBBB', 'B..B', 'B..B', 'B.oB', 'B..B'], { B: '#3D8BFF', o: '#FF8A3D' }, 3);
-
-// ---------- backgrounds ----------
-
-function rng(seed: number) {
-  return () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-}
-
-/** Page background, in % of the viewport. Most stars are faint and static; a few twinkle. */
-export const pageStars = (() => {
-  const r = rng(11);
-  const out: { x: number; y: number; s: number; o: number; c: string; twinkle: boolean; d: string; t: string }[] = [];
-  for (let i = 0; i < 90; i++) {
-    const x = +(r() * 100).toFixed(2), y = +(r() * 100).toFixed(2);
-    const twinkle = r() > 0.8;
-    const c = r() > 0.78 ? '#9CC2FF' : '#FFFFFF';
-    out.push({ x, y, s: twinkle ? [2, 3, 3, 4][Math.floor(r() * 4)] : 2, o: twinkle ? 0.9 : 0.28, c, twinkle, d: (r() * 4).toFixed(2), t: (2.2 + r() * 3.4).toFixed(2) });
-  }
-  return out;
-})();
-
-/** SummaryExport frame (1080x1920). */
-export const exportStars = (() => {
-  const r = rng(41);
-  const out: { x: number; y: number; s: number; c: string; o: number | string }[] = [];
-  for (let i = 0; i < 80; i++) {
-    const x = Math.round(r() * 1074), y = Math.round(r() * 1680);
-    const s = [3, 3, 4, 5, 6][Math.floor(r() * 5)], c = r() > 0.78 ? '#9CC2FF' : '#FFFFFF', o = (0.45 + r() * 0.55).toFixed(2);
-    const behindText = x > 80 && x < 1000 && y > 120;
-    out.push({ x, y, s: behindText ? 3 : s, c, o: behindText ? 0.25 : o });
-  }
-  return out;
-})();
-
-/** ShareCardOG (1200x630). */
-export const ogStars = (() => {
-  const r = rng(29);
-  const out: { x: number; y: number; s: number; c: string; o: number | string }[] = [];
-  for (let i = 0; i < 70; i++) {
-    const x = Math.round(r() * 1196), y = Math.round(r() * 520);
-    const s = [2, 2, 3, 3, 4][Math.floor(r() * 5)], c = r() > 0.78 ? '#9CC2FF' : '#FFFFFF', o = (0.45 + r() * 0.55).toFixed(2);
-    const behindText = x > 56 && x < 1144 && y > 40 && y < 496;
-    out.push({ x, y, s: behindText ? 2 : s, c, o: behindText ? 0.25 : o });
-  }
-  return out;
-})();
-
-export interface PlanetRow { top: number; left: number; w: number; c: string; rim: string; shade: string }
-
-/** Pixel-stepped arc: rows of `step` px from `top` to `bottom`, lit left rim and darker right rim. */
-export function planetRows(o: { R: number; cx: number; top: number; bottom: number; step: number; bands: [number, string][]; last: string }): PlanetRow[] {
-  const cy = o.top + o.R;
-  const rows: PlanetRow[] = [];
-  for (let y = o.top; y < o.bottom; y += o.step) {
-    const i = (y - o.top) / o.step;
-    const dy = y + o.step / 2 - cy;
-    const w = Math.round(Math.sqrt(Math.max(0, o.R * o.R - dy * dy)) / o.step) * o.step * 2;
-    const c = o.bands.find(([n]) => i < n)?.[1] ?? o.last;
-    rows.push({ top: y, left: o.cx - w / 2, w, c, rim: i < 1 ? '#6D97FF' : '#5E8BFF', shade: i < 1 ? '#6D97FF' : '#18338A' });
-  }
-  return rows;
-}
-
-const crater = (rows: string[], p: number, x: number, y: number) => ({ ...pix(rows, { d: '#183585' }, p), x, y });
-
-export const exportPlanet = planetRows({ R: 1100, cx: 540, top: 1764, bottom: 1920, step: 20, bands: [[1, '#6D97FF'], [3, '#2E5BD8'], [6, '#2650C4']], last: '#2045AE' });
-
-export const ogPlanet = {
-  rows: planetRows({ R: 900, cx: 600, top: 510, bottom: 630, step: 10, bands: [[1, '#6D97FF'], [3, '#2E5BD8'], [6, '#2650C4'], [9, '#2045AE']], last: '#1A3A97' }),
-  craters: [crater(['.dd.', 'dddd', '.dd.'], 8, 470, 548), crater(['..ddd..', '.ddddd.', 'ddddddd'], 8, 690, 574)],
-};
-
 // ---------- achievement icons (8x8) ----------
 
 const ACH_PAL = { O: '#FF8A3D', Y: '#FFD166', W: '#F4F6FF', B: '#3D8BFF', P: '#FF5FA2', G: '#5BD15B', R: '#FF5F7A' };
@@ -362,3 +221,54 @@ const ACH_ROWS: Record<string, string[]> = {
 };
 export const achievementIcon = (id: string, p: number): Art => pix(ACH_ROWS[id] ?? ACH_ROWS.century, ACH_PAL, p);
 export const achievementIconRows = (id: string) => ACH_ROWS[id] ?? [];
+
+// ---------- the logo (16x21): a collectible card with gno.land's gnome in its holo window ----------
+
+const LOGO_ROWS = [
+  '.KKKKKKKKKKKKKK.',
+  'KWWWWWWWWWWWWWWK',
+  'KWKKKKKKKKKKKKWK',
+  'KWKyyppGGccyyKWK',
+  'KWKyppGGGcyypKWK',
+  'KWKppbGGGGyppKWK',
+  'KWKpbGGGGGGpbKWK',
+  'KWKbGGGGGGGGbKWK',
+  'KWKbccyyppbbcKWK',
+  'KWKcBByppBBccKWK',
+  'KWKcBBBBBBBcyKWK',
+  'KWKyyBBBBBcyyKWK',
+  'KWKyppBBBcyypKWK',
+  'KWKppbbBcyyppKWK',
+  'KWKKKKKKKKKKKKWK',
+  'KWWWWWWWWWWWWWWK',
+  'KWmmmmmmmmmWWWWK',
+  'KWWWWWWWWWWWYWWK',
+  'KWmmmmmmWWWYYYWK',
+  'KWWWWWWWWWWWYWWK',
+  '.KKKKKKKKKKKKKK.',
+];
+const LOGO_PAL = { K: '#0C1230', W: '#FFFFFF', m: '#B9C3EA', Y: '#FFD166', p: '#FFC2E2', b: '#BFD4FF', c: '#B8F0E6', y: '#FFEFB8', G: '#226C57', B: '#9AA3B5' };
+/** The logo; `onDark` draws its outline light, for dark grounds. */
+export const logoArt = (p: number, onDark = false): Art => pix(LOGO_ROWS, onDark ? { ...LOGO_PAL, K: '#E9ECF8' } : LOGO_PAL, p);
+
+// ---------- metric icons (8x8): the numbers' own marks, drawn like the achievement icons ----------
+
+const METRIC_PAL = { ...ACH_PAL, D: '#1F4FC7', V: '#9B6BFF' };
+const METRIC_ROWS = {
+  addresses: ['...YY...', '..YYYY..', '..YYYY..', '...YY...', '.BBBBBB.', 'BBBBBBBB', 'BBBBBBBB', '........'], // a person
+  transactions: ['....O...', '.....O..', 'OOOOOOO.', '.....O..', '..B.O...', '.B......', 'BBBBBBB.', '.B......'], // there and back
+  swaps: ['.YY.....', 'YYYY....', 'YYYY.GG.', '.YY.GGGG', '....GGGG', '.....GG.', '........', '........'], // two coins
+  realms: ['...WW...', '.WWWWWW.', 'WWWWWWWW', 'BBBWWDDD', 'BBBBDDDD', 'BBBBDDDD', '.BBBDDD.', '...BD...'], // a cube
+  gas: ['.WWWW...', '.WBBW.O.', '.WWWW..O', '.WWWW..O', '.WWWW.OO', '.WWWW.O.', '.WWWWOO.', 'WWWWWW..'], // a pump
+  days: ['.R....R.', 'RRRRRRRR', 'RWWWWWWR', 'RWBWBWBR', 'RWWWWWWR', 'RWBWBWWR', 'RWWWWWWR', 'RRRRRRRR'], // a calendar
+  arrival: ['...WW...', '..WWWW..', '..WBBW..', '..WWWW..', '.OWWWWO.', 'OOWWWWOO', '...YY...', '..Y..Y..'], // a rocket
+  rank: ['......VV', '......VV', '...BB.VV', '...BB.VV', 'GG.BB.VV', 'GG.BB.VV', 'GG.BB.VV', '........'], // rising bars
+  time: ['..WWWW..', '.WWWWWW.', 'WWWBWWWW', 'WWWBWWWW', 'WWWBBBWW', 'WWWWWWWW', '.WWWWWW.', '..WWWW..'], // a clock
+  privacy: ['..WWWW..', '.W....W.', '.W....W.', 'YYYYYYYY', 'YYYOOYYY', 'YYYOOYYY', 'YYYYYYYY', 'YYYYYYYY'], // a padlock
+  browser: ['WWWWWWWW', 'WRWYWGWW', 'WWWWWWWW', 'W......W', 'W.BBBB.W', 'W......W', 'W.BB...W', 'WWWWWWWW'], // a browser window
+  log: ['.WWWWW..', '.W...WW.', '.W.BB.W.', '.W....W.', '.W.BBBW.', '.W....W.', '.W.BB.W.', '.WWWWWW.'], // a page of lines
+  code: ['........', '.B....G.', 'B....G..', '.B..G...', '...G..B.', '..G..B..', '.G....B.', '........'], // </>
+} as const satisfies Record<string, readonly string[]>;
+export type MetricId = keyof typeof METRIC_ROWS;
+export const METRIC_IDS = Object.keys(METRIC_ROWS) as MetricId[];
+export const metricIcon = (id: MetricId, p: number): Art => pix([...METRIC_ROWS[id]], METRIC_PAL, p);
