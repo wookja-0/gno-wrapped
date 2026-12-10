@@ -261,7 +261,8 @@ describe('season countdown and the final recap', () => {
 
 describe('compare two recaps', () => {
   it('reads a share ID from a link or the ID itself, nothing else', () => {
-    expect(parseShareId('https://gnowrapped.wookjin.cloud/s1/s/0502axjyazs8')).toBe('0502axjyazs8');
+    expect(parseShareId('https://realmwrapped.wookjin.cloud/s1/s/0502axjyazs8')).toBe('0502axjyazs8');
+    expect(parseShareId('https://gnowrapped.wookjin.cloud/s1/s/0502axjyazs8')).toBe('0502axjyazs8'); // the old name
     expect(parseShareId(' https://x.example/s1/s/0502AXJYAZS8?utm=1 ')).toBe('0502axjyazs8');
     expect(parseShareId('0502axjyazs8')).toBe('0502axjyazs8');
     expect(parseShareId('https://x.example/s1/g1wrappedsampleqqqqqqqqqqqqqqqqqqqqqqqqq')).toBeNull();

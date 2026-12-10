@@ -1,8 +1,28 @@
-# HTTPS for DOMAIN from Let's Encrypt (HTTP-01 on port 80: no DNS credentials needed);
-# plain HTTP redirects to it.
-{$DOMAIN} {
+# Visitors reach DOMAIN through CloudFront, whose origin is origin.DOMAIN: Caddy serves that name
+# (HTTPS from Let's Encrypt, HTTP-01 on port 80). LEGACY_DOMAIN, the site's old name, redirects to
+# DOMAIN with its path, so links already shared keep working.
+origin.{$DOMAIN} {
 	encode zstd gzip
-	reverse_proxy web:3000
+
+	# CloudFront adds the shared secret, and appends the visitor's address to X-Forwarded-For: pass
+	# on that last entry alone. Without the secret, Caddy's own X-Forwarded-For (the connection's
+	# address) stands, so a client can't claim another.
+	@cloudfront {
+		header X-Origin-Verify {$ORIGIN_SECRET}
+		header_regexp viewer X-Forwarded-For ^(?:.*,\s*)?([^,\s]+)$
+	}
+	handle @cloudfront {
+		reverse_proxy web:3000 {
+			header_up X-Forwarded-For {re.viewer.1}
+		}
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+{$LEGACY_DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
 }
 
 # Other sites on this server, kept on the server (deploy/sites/, not in this repo)

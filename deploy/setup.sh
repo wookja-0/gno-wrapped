@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # One-time server setup (Amazon Linux 2023 or Ubuntu, x86_64 or arm64), as root:
-#   curl -fsSL https://raw.githubusercontent.com/wookja-0/gno-wrapped/main/deploy/setup.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/wookja-0/realm-wrapped/main/deploy/setup.sh | sudo bash
 # Installs Docker with the compose plugin, adds 1 GB of swap, clones the repo to /opt/gno-wrapped,
 # creates data/ for the batch (it runs as uid 65532) and a .env to fill in, and, if BACKUP_S3_URI
 # is set in .env, a daily backup of data/share-ids.json. Safe to run again.
 set -euo pipefail
 
 DIR=/opt/gno-wrapped
-REPO=https://github.com/wookja-0/gno-wrapped.git
+REPO=https://github.com/wookja-0/realm-wrapped.git
 
 # --- docker, git
 if ! command -v docker >/dev/null; then

@@ -77,9 +77,10 @@ jobs:
           context: ${{ matrix.name }}
           platforms: linux/arm64
           push: true
+          # the images keep the repo's first name: public packages the server pulls without logging in
           tags: |
-            ghcr.io/${{ github.repository }}-${{ matrix.name }}:${{ github.sha }}
-            ghcr.io/${{ github.repository }}-${{ matrix.name }}:latest
+            ghcr.io/wookja-0/gno-wrapped-${{ matrix.name }}:${{ github.sha }}
+            ghcr.io/wookja-0/gno-wrapped-${{ matrix.name }}:latest
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           # web: share links and og:image use the public origin, baked in at build time
           build-args: NEXT_PUBLIC_SHARE_BASE_URL=${{ vars.SHARE_BASE_URL }}

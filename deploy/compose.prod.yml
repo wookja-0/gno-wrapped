@@ -65,6 +65,8 @@ services:
       - "443:443/udp"
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ORIGIN_SECRET: ${ORIGIN_SECRET:?set ORIGIN_SECRET in .env (the header CloudFront adds)}
+      LEGACY_DOMAIN: ${LEGACY_DOMAIN:?set LEGACY_DOMAIN in .env (the old name, redirected)}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./sites:/etc/caddy/sites:ro # the server's own site blocks (gitignored)
