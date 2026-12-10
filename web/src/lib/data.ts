@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { cacheLife } from 'next/cache';
 import { DAY_TX_CAP, seasonShares, type DayTx, type PersonasData, type SeasonData, type SeasonShares, type WrappedData } from './wrapped';
+import type { Claim } from './yearbook';
 
 // Backend (api/): GET /v1/{season}/{address} → WrappedData, /v1/{season}/share/{id} → redacted
-// WrappedData, /v1/{season}/personas → PersonasData, /v1/{season} → meta.
+// WrappedData, /v1/{season}/personas → PersonasData, /v1/{season} → meta, /v1/{season}/claim/{address} → Claim.
 const API_URL = process.env.WRAPPED_API_URL ?? 'http://localhost:8080';
 
 // Dev/test only: `?fixture=<name>` renders web/fixtures instead of API data.
@@ -28,6 +29,13 @@ export async function getWrapped(season: string, address: string): Promise<Wrapp
   'use cache';
   cacheLife('seconds');
   return getJson<WrappedData>(v1(season, address));
+}
+
+/** The address's entry in the yearbook claim snapshot, or null when the snapshot hasn't got it. */
+export async function getClaim(season: string, address: string): Promise<Claim | null> {
+  'use cache';
+  cacheLife('seconds');
+  return getJson<Claim>(v1(season, 'claim', address));
 }
 
 /** The redacted recap behind a share link, or null. */
