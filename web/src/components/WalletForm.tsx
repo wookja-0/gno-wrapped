@@ -24,7 +24,7 @@ export function WalletForm({ season, current, label }: { season: string; current
   return (
     <form onSubmit={submit} className="gw-compare-form">
       <label htmlFor={id} className="gw-compare-label">{label ?? c.addWallet}</label>
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div className="gw-field-row">
         <input id={id} className="gw-input" value={value} placeholder="g1…" autoComplete="off" spellCheck={false}
           aria-invalid={!!err} onChange={(e) => { setValue(e.target.value); setErr(''); }} />
         <button type="submit" className="gw-btn gw-btn-light">{c.add}</button>

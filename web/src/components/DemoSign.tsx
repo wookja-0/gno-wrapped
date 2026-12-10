@@ -102,8 +102,8 @@ export function DemoSign() {
           <p className="gw-hint" style={{ fontSize: 15, marginTop: 10 }}>{c.demoLede}</p>
           <form onSubmit={sign} className="gw-compare-form">
             <label htmlFor={id} className="gw-compare-label">{c.ybMessage}</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <input id={id} className="gw-input" style={{ flex: '1 1 240px' }} value={message} placeholder={c.ybPlaceholder} autoComplete="off"
+            <div className="gw-field-row">
+              <input id={id} className="gw-input" value={message} placeholder={c.ybPlaceholder} autoComplete="off"
                 aria-invalid={tooLong} onChange={(e) => { setMessage(e.target.value); setErr(''); }} />
               <button type="submit" className="gw-btn gw-btn-primary" disabled={busy || tooLong}>
                 <AdenaIcon size={20} /> {busy ? c.ybSigning : c.demoSign}
