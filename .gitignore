@@ -19,3 +19,9 @@ out/
 
 .DS_Store
 /deploy/sites/
+
+# design tooling (impeccable): product and design notes, mocks, review files
+/.impeccable/
+/PRODUCT.md
+/DESIGN.md
+/DESIGN.json
