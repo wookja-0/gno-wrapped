@@ -220,7 +220,7 @@ func TestSeasonStatsAddUpAndCarryNoAddress(t *testing.T) {
 	if s.BusiestDay == nil || *s.BusiestDay != (dayCount{"2026-09-17", 7}) {
 		t.Fatalf("busiest day %+v", s.BusiestDay)
 	}
-	if len(s.TopRealms) != 2 || s.TopRealms[0] != (realmReach{"gno.land/r/gnoswap/router", 2, 5}) {
+	if len(s.TopRealms) != 2 || s.TopRealms[0] != (realmReach{"gno.land/r/gnoswap/router", 2, 5, "Swap"}) {
 		t.Fatalf("top realms %+v", s.TopRealms)
 	}
 	if b, _ := json.Marshal(s); strings.Contains(string(b), "g1wrapped") {
