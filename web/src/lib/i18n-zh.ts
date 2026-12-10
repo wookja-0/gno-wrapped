@@ -180,7 +180,7 @@ export const zh: Copy = {
   ybMessage: '你的一句话（可选）', ybPlaceholder: '给纪念册留一句话', ybSign: '用 Adena 签名', ybSigning: '等待 Adena 确认…',
   ybPublic: '你的签名和留言将永久公开。',
   ybTestnet: '签名在 gno.land 测试网（Onyx）上进行：手续费用测试 GNOT 支付。', ybFaucet: '领取测试 GNOT',
-  ybCost: '约 0.32 测试 GNOT：手续费不到 0.01，另有约 0.31 的存储押金，在签名留在链上期间锁定。',
+  ybCost: '约 0.5 测试 GNOT：手续费约 0.01，另有约 0.49 的存储押金，在签名留在链上期间锁定。',
   ybSigned: (persona) => `已以“${persona}”的身份在链上签名。`, ybView: '在 gnoweb 查看',
   ybErrAccount: (a) => `Adena 当前是 ${a}。请在 Adena 中切换到这份回顾的地址后再签名。`,
   ybErrCancel: '签名已取消。', ybErrLocked: 'Adena 已锁定。请解锁后重试。',

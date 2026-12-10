@@ -251,7 +251,7 @@ export const es: Copy = {
   ybMessage: 'Tu línea (opcional)', ybPlaceholder: 'Deja una línea en el anuario', ybSign: 'Firmar con Adena', ybSigning: 'Esperando a Adena…',
   ybPublic: 'Tu firma y tu línea son públicas y permanentes.',
   ybTestnet: 'Se firma en la testnet de gno.land (Onyx): la comisión se paga en GNOT de prueba.', ybFaucet: 'Conseguir GNOT de prueba',
-  ybCost: 'Unos 0.32 GNOT de prueba: una comisión de menos de 0.01 y un depósito de almacenamiento de 0.31 que queda retenido mientras tu firma siga on-chain.',
+  ybCost: 'Unos 0.5 GNOT de prueba: una comisión de unos 0.01 y un depósito de almacenamiento de unos 0.49 que queda retenido mientras tu firma siga on-chain.',
   ybSigned: (persona) => `Firmado on-chain como ${persona}.`, ybView: 'Verlo en gnoweb',
   ybErrAccount: (a) => `Adena está en ${a}. Cambia en Adena a la dirección de este resumen para firmarlo.`,
   ybErrCancel: 'Se canceló la firma.', ybErrLocked: 'Adena está bloqueada. Desbloquéala e inténtalo de nuevo.',

@@ -199,7 +199,7 @@ export const ja: Copy = {
   ybMessage: 'あなたの一行（任意）', ybPlaceholder: '卒業アルバムに残す一行', ybSign: 'Adenaで署名', ybSigning: 'Adenaの承認を待っています…',
   ybPublic: '署名と一行は公開され、ずっと残ります。',
   ybTestnet: 'gno.landテストネット（Onyx）で署名します。手数料はテスト用GNOTで支払います。', ybFaucet: 'テスト用GNOTを入手',
-  ybCost: '約0.32テスト用GNOTがかかります。手数料は0.01未満で、約0.31の保存デポジットは署名がチェーンに残っている間ロックされます。',
+  ybCost: '約0.5テスト用GNOTがかかります。手数料は0.01ほどで、約0.49の保存デポジットは署名がチェーンに残っている間ロックされます。',
   ybSigned: (persona) => `${persona}としてチェーンに署名しました。`, ybView: 'gnowebで見る',
   ybErrAccount: (a) => `Adenaのアカウントが${a}になっています。Adenaでこの振り返りのアドレスに切り替えてから署名してください。`,
   ybErrCancel: '署名がキャンセルされました。', ybErrLocked: 'Adenaがロックされています。ロックを解除してもう一度お試しください。',

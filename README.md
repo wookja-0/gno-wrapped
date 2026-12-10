@@ -158,8 +158,8 @@ Measured on onyx-1 on 2026-12-10. Storage costs 100 ugnot a byte; `GNOT` = 1,000
 |---|---:|---:|---|
 | Deploy v2 | 37,660,338 | | |
 | `SetRoot` (a new season) | 5,108,405 | 4,900 bytes | 0.49 GNOT deposit |
-| `Sign`, Season 1 | TODO | TODO | TODO |
-| `SignDemo` | TODO | TODO | TODO |
+| `Sign`, Season 1 | 11,752,003 | 4,849 bytes | 0.48 GNOT deposit, 0.013 GNOT fee |
+| `SignDemo` | 5,315,078 | 4,884 bytes | 0.49 GNOT deposit, 0.006 GNOT fee |
 
 The storage deposit is held while the signature is on chain.
 
