@@ -80,9 +80,9 @@ export function DemoSign() {
       if ('onChain' in first) return setSignedAs(address);
       const out = signOutcome(first.r);
       if (out === 'signed') setSignedAs(address);
-      else setErr({ rejected: c.ybErrCancel, locked: c.ybErrLocked, 'not-on-chain': c.ybErrFailed, 'no-funds': c.ybErrFunds, failed: c.ybErrFailed }[out]);
-    } catch {
-      setErr(c.ybErrFailed);
+      else setErr({ rejected: c.ybErrCancel, locked: c.ybErrLocked, 'not-on-chain': c.ybErrFailed, 'no-funds': c.ybErrFunds, 'chain-down': c.ybErrChainDown, failed: c.ybErrFailed }[out]);
+    } catch (e) {
+      setErr(signOutcome({ message: e instanceof Error ? e.message : String(e) }) === 'chain-down' ? c.ybErrChainDown : c.ybErrFailed);
     } finally {
       setBusy(false);
     }
