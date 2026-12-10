@@ -988,6 +988,81 @@ test.describe('Connect Adena', () => {
   });
 });
 
+// The yearbook card: /api/claim stubbed (fixture mode answers "no claim"), and window.adena standing in
+// for the extension, recording the transaction it was asked to sign.
+const CLAIM = {
+  season: 's1', root: 'ab'.repeat(32), dataAsOf: '2026-10-19', persona: 'realm-hopper',
+  achievements: 'century,streak', index: 7, total: 5052, proof: 'cd'.repeat(64),
+};
+
+async function yearbook(page: Page, status: object, account = ADDR, tx: object = { status: 'success', type: 'TRANSACTION_SUCCESS', data: { hash: 'h', height: '1' } }) {
+  await page.route('**/api/claim/**', (r) => r.fulfill({ json: status }));
+  await page.addInitScript(([a, t]) => {
+    const w = window as unknown as { adena: object; adenaTx?: object };
+    w.adena = {
+      AddEstablish: async () => ({ status: 'success', type: 'CONNECTION_SUCCESS' }),
+      GetAccount: async () => ({ status: 'success', type: 'GET_ACCOUNT', data: { address: a } }),
+      DoContract: async (req: object) => { w.adenaTx = req; return t; },
+    };
+  }, [account, tx] as const);
+}
+
+test.describe('yearbook', () => {
+  const card = (page: Page) => page.getByRole('region', { name: 'Sign the Season 1 yearbook' });
+
+  test('signs the claim with Adena, on the yearbook chain, then shows the signature', async ({ page }) => {
+    await yearbook(page, { claim: CLAIM, signed: null });
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await expect(card(page)).toContainText('Put your persona, Realm Hopper, and your achievements on chain');
+    await card(page).getByLabel('Your line (optional)').fill('hello, season one');
+    await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
+    await expect(card(page)).toContainText('Signed on chain as Realm Hopper.');
+    await expect(card(page).getByRole('link', { name: 'See it on gnoweb' })).toHaveAttribute('href', new RegExp(`/wrapped:s1/${ADDR}$`));
+    const tx = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; caller: string; args: string[] } }[]; networkInfo: { chainId: string } } }).adenaTx);
+    expect(tx.networkInfo.chainId).toBe('onyx-1');
+    expect(tx.messages[0].value).toMatchObject({ func: 'Sign', caller: ADDR });
+    expect(tx.messages[0].value.args).toEqual(['s1', 'realm-hopper', 'century,streak', '7', '5052', CLAIM.proof, 'hello, season one']);
+  });
+
+  test('already signed: shows it, with no form', async ({ page }) => {
+    await yearbook(page, { claim: CLAIM, signed: 'realm-hopper' });
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await expect(card(page)).toContainText('Signed on chain as Realm Hopper.');
+    await expect(card(page).getByRole('button')).toHaveCount(0);
+  });
+
+  test('Adena on another account: says to switch, signs nothing', async ({ page }) => {
+    await yearbook(page, { claim: CLAIM, signed: null }, 'g1someoneelseqqqqqqqqqqqqqqqqqqqqqqqqqqq');
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
+    await expect(card(page).getByRole('alert')).toContainText("Switch to this recap's address in Adena");
+    expect(await page.evaluate(() => (window as unknown as { adenaTx?: object }).adenaTx)).toBeUndefined();
+  });
+
+  test("the chain hasn't got the season's root: says to try later", async ({ page }) => {
+    await yearbook(page, { claim: CLAIM, signed: null }, ADDR,
+      { status: 'failure', type: 'TRANSACTION_FAILED', data: { log: 'panic: proof does not match the season root for this address' } });
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
+    await expect(card(page).getByRole('alert')).toHaveText("This season's data isn't on chain yet. Try again later.");
+  });
+
+  test('a line over 140 characters: counts it and holds the button', async ({ page }) => {
+    await yearbook(page, { claim: CLAIM, signed: null });
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await card(page).getByLabel('Your line (optional)').fill('가'.repeat(141));
+    await expect(card(page)).toContainText('141/140');
+    await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toBeDisabled();
+  });
+
+  test('no claim for the address: no card', async ({ page }) => {
+    await yearbook(page, { claim: null, signed: null });
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await expect(page.getByRole('region', { name: 'Share' }).or(page.locator('#share'))).toBeVisible();
+    await expect(card(page)).toHaveCount(0);
+  });
+});
+
 test.describe('privacy', () => {
   test('linked from every footer; says what is and isn\'t collected', async ({ page }) => {
     await open(page, `/s1/${ADDR}?fixture=full`);

@@ -25,6 +25,7 @@ import { StoryMode } from './StoryMode';
 import { SinceLastVisit } from './SinceLastVisit';
 import { SummaryExport } from './SummaryExport';
 import { WalletForm } from './WalletForm';
+import { YearbookCard } from './YearbookCard';
 import { useCopy } from './useLocale';
 import { useHydrated } from './useReducedMotion';
 import { CONFIG } from '@/lib/config';
@@ -469,6 +470,11 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
             <p className="gw-hint">{c.moreWalletsHint}</p>
             <WalletForm season={season.id} current={[data.address]} />
           </Reveal>
+        )}
+
+        {!shared && season && (
+          <YearbookCard season={season.id} address={data.address}
+            titleOf={(id) => (id === persona.id ? persona.title : c.personaTitle(id, id))} />
         )}
 
         {/* share (owner) / get your own (shared view), each around the season's trading card */}

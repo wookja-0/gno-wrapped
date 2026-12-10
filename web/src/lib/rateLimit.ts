@@ -22,6 +22,7 @@ export function limited(req: Request, limiter: Limiter): Response | null {
 export const limits = {
   og: createLimiter(30), // card renders (cache misses only) per minute
   day: createLimiter(60), // day lists per minute
+  claim: createLimiter(30), // yearbook status (a snapshot read and a chain query) per minute
   live: createLimiter(120), // the ticker polls every 5s, so 12 a minute per open tab
   event: createLimiter(30), // counted button presses (track.ts) per minute
 };

@@ -1,0 +1,74 @@
+import { CONFIG } from './config';
+
+/**
+ * The season yearbook (gno/r/wrapped): a recap's owner signs it with Adena, proving the persona and
+ * achievements from the batch's claim snapshot. The realm checks the proof against the root the
+ * admin posted, so the signature means the chain agrees with the recap.
+ */
+
+/** An address's entry in the claim snapshot (api: GET /v1/{season}/claim/{address}), Sign's arguments. */
+export interface Claim {
+  season: string;
+  root: string;
+  dataAsOf: string;
+  persona: string;
+  achievements: string; // sorted ids, comma-joined
+  index: number;
+  total: number;
+  proof: string;
+}
+
+/** /api/claim's answer: the snapshot entry (null when the snapshot hasn't got the address) and the
+ *  persona the address signed with on chain (null until it signs). */
+export interface YearbookStatus { claim: Claim | null; signed: string | null }
+
+/** The realm's limit, in characters (it counts runes, as [...s] does). */
+export const MESSAGE_MAX = 140;
+export const messageLength = (s: string) => [...s].length;
+
+/** The DoContract message calling the realm's Sign for `caller` with its claim. */
+export function signMsg(caller: string, c: Claim, message: string) {
+  return {
+    type: '/vm.m_call',
+    value: {
+      caller,
+      send: '',
+      pkg_path: CONFIG.YEARBOOK.REALM_PATH,
+      func: 'Sign',
+      args: [c.season, c.persona, c.achievements, String(c.index), String(c.total), c.proof, message],
+    },
+  };
+}
+
+/** An Adena DoContract answer: `{ code, status, type, message, data }`; on a chain error, data has its log. */
+export interface AdenaTxResponse { status?: string; type?: string; message?: string; data?: unknown }
+export type SignOutcome = 'signed' | 'rejected' | 'locked' | 'not-on-chain' | 'no-funds' | 'failed';
+export function signOutcome(r: AdenaTxResponse | null | undefined): SignOutcome {
+  if (r?.status === 'success') return 'signed';
+  switch (r?.type) {
+    case 'TRANSACTION_REJECTED':
+    case 'SIGN_REJECTED': return 'rejected';
+    case 'WALLET_LOCKED': return 'locked';
+  }
+  const detail = `${r?.message ?? ''} ${JSON.stringify(r?.data ?? '')}`;
+  // the realm's panics: no root posted for the season yet, or one other than the snapshot's
+  if (/proof does not match|unknown season/.test(detail)) return 'not-on-chain';
+  if (/insufficient/i.test(detail)) return 'no-funds';
+  return 'failed';
+}
+
+/** gnoweb's page for an address's signature. */
+export function yearbookUrl(season: string, address: string): string {
+  return `${CONFIG.YEARBOOK.GNOWEB_URL}/${CONFIG.YEARBOOK.REALM_PATH.replace(/^gno\.land\//, '')}:${season}/${address}`;
+}
+
+/** The string in a vm/qeval answer such as `("visitor" string)`; "" for anything else. */
+export function qevalString(s: string): string {
+  const m = /^\("((?:[^"\\]|\\.)*)" string\)$/.exec(s.trim());
+  if (!m) return '';
+  try {
+    return JSON.parse(`"${m[1]}"`) as string;
+  } catch {
+    return '';
+  }
+}

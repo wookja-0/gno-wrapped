@@ -11,10 +11,11 @@ export type AdenaHelpKind = 'unsupported' | 'install' | 'no-account';
 /**
  * What "Connect Adena" can't do by itself, as a modal: open this page where Adena runs, install
  * Adena (a page can't see an extension installed after it loaded, hence Reload), or create a wallet
- * in Adena (a page can't open an extension's own screens). Pasting an address is always offered.
+ * in Adena (a page can't open an extension's own screens). Pasting an address is offered where
+ * there's one to paste (onPaste).
  */
 export function AdenaHelp({ kind, env, onClose, onPaste, onRetry }: {
-  kind: AdenaHelpKind; env: WalletEnv; onClose: () => void; onPaste: () => void; onRetry: () => void;
+  kind: AdenaHelpKind; env: WalletEnv; onClose: () => void; onPaste?: () => void; onRetry: () => void;
 }) {
   const c = useCopy();
   const ref = useRef<HTMLDialogElement>(null);
@@ -66,8 +67,12 @@ export function AdenaHelp({ kind, env, onClose, onPaste, onRetry }: {
         {kind === 'no-account' && <button type="button" className="gw-btn gw-btn-primary" onClick={onRetry}>{c.tryAgain}</button>}
       </div>
 
-      <div className="gw-dialog-or" aria-hidden="true">{c.or}</div>
-      <button type="button" className="gw-link-btn gw-dialog-paste" onClick={then(onPaste)}>{c.pasteAddress}</button>
+      {onPaste && (
+        <>
+          <div className="gw-dialog-or" aria-hidden="true">{c.or}</div>
+          <button type="button" className="gw-link-btn gw-dialog-paste" onClick={then(onPaste)}>{c.pasteAddress}</button>
+        </>
+      )}
 
       <button type="button" className="gw-visit-close gw-dialog-close" onClick={then()} aria-label={c.dismiss}>×</button>
     </dialog>
