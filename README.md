@@ -243,10 +243,12 @@ The rules are in [`batch/build.go`](batch/build.go) and [`batch/achievements.go`
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/home.png" alt="The home page: paste an address or connect Adena, with pixel badges floating around Unwrapped"></td>
+    <td width="50%"><img src="docs/screenshots/home.png" alt="The home page: the season's live address and transaction counts, paste an address or connect Adena, with pixel badges floating around Unwrapped"></td>
     <td width="50%"><img src="docs/screenshots/share.png" alt="Share your Wrapped: the trading card, buttons to share or save, the preview card for X and Discord, and Compare"></td>
   </tr>
 </table>
+
+![The Season 1 set on the home page: nine trading cards, one per persona, fanned out, each with the season's real numbers](docs/screenshots/season-set.png)
 
 <p align="center">
   <img src="docs/screenshots/story-arrival.png" width="220" alt="Story mode on a phone: arrived on mainnet on day 22">
