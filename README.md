@@ -152,12 +152,12 @@ never walked. Every call refuses coins: nothing here takes any.
 
 ### Costs
 
-Measured on onyx-1 with gnokey. `GNOT` = 1,000,000 ugnot.
+Measured on onyx-1 on 2026-12-10. Storage costs 100 ugnot a byte; `GNOT` = 1,000,000 ugnot.
 
 | Action | Gas used | Storage | Paid |
 |---|---:|---:|---|
-| Deploy v2 | TODO | TODO | |
-| `SetRoot` (a new season) | TODO | TODO | |
+| Deploy v2 | 37,660,338 | | |
+| `SetRoot` (a new season) | 5,108,405 | 4,900 bytes | 0.49 GNOT deposit |
 | `Sign`, Season 1 | TODO | TODO | TODO |
 | `SignDemo` | TODO | TODO | TODO |
 
@@ -170,7 +170,7 @@ All on `onyx-1`, in the namespace `nym-realmwrapped001`, registered with
 
 | Version | Path | Height | Tx | |
 |---|---|---:|---|---|
-| **v2** | [`…/wrapped/v2`](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v2) | TODO | TODO | Live. The site signs here. |
+| **v2** | [`…/wrapped/v2`](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v2) | 1755141 | `mZAqsazHZoPpQNXFcv2p3H3SoEnoJ7n4iAgbuIY7xLo=` | Live. The site signs here. Season 1 root posted at 1755156 (`lg9zzIlWy2eTuNMv3iZUCZvPjgvNUeNrYPq2y+X6MQs=`). |
 | v1 | [`…/wrapped`](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped) | 1754155 | `usUjYCRjbWp+Osq9tZdvxzXoNXkF1usR/r2IQGvQe2o=` | Superseded: counted by walking every signer and kept coins sent by mistake. Read-only from here on. |
 
 v2 keeps v1's calls and leaf, so the Season 1 root carried over unchanged.
