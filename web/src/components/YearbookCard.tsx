@@ -132,8 +132,8 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
           {down && <p role="status" className="gw-hint" style={{ color: 'var(--warn)', marginTop: 10 }}>{c.ybChainDown}</p>}
           <form onSubmit={sign} className="gw-compare-form">
             <label htmlFor={id} className="gw-compare-label">{c.ybMessage}</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <input id={id} className="gw-input" style={{ flex: '1 1 240px' }} value={message} placeholder={c.ybPlaceholder} autoComplete="off"
+            <div className="gw-field-row">
+              <input id={id} className="gw-input" value={message} placeholder={c.ybPlaceholder} autoComplete="off"
                 aria-invalid={tooLong} onChange={(e) => { setMessage(e.target.value); setErr(''); }} />
               <button type="submit" className="gw-btn gw-btn-primary" disabled={busy || tooLong || down}>
                 <AdenaIcon size={20} /> {busy ? c.ybSigning : c.ybSign}

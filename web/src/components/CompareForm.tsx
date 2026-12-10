@@ -28,7 +28,7 @@ export function CompareForm({ season, pair, label, placeholder = 'https://…/s1
   return (
     <form onSubmit={submit} className="gw-compare-form">
       <label htmlFor={id} className="gw-compare-label">{label ?? c.theirLink}</label>
-      <div style={{ display: 'flex', gap: 8 }}>
+      <div className="gw-field-row">
         <input id={id} className="gw-input" value={value} placeholder={placeholder} autoComplete="off" spellCheck={false}
           aria-invalid={!!err} onChange={(e) => { setValue(e.target.value); setErr(''); }} />
         <button type="submit" className="gw-btn gw-btn-light">{c.compare}</button>
