@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { CONFIG } from '@/lib/config';
 import { track } from '@/lib/track';
@@ -10,7 +10,7 @@ import { AdenaIcon } from './AdenaIcon';
 import { personaBadge } from '@/lib/art';
 import { GnolandMark } from './EcosystemLinks';
 import { PixelImg } from './pixel';
-import { CardSet, Closing, Crowd, HowCard, SeasonNumbers, TopRealms, YearbookLine } from './HomeSections';
+import { CardSet, Closing, Crowd, HowCard, SeasonNumbers, TopRealms } from './HomeSections';
 import { LiveTicker } from './LiveTicker';
 import { SeasonCountdown } from './SeasonCountdown';
 import { useCopy } from './useLocale';
@@ -37,7 +37,7 @@ function Spark() {
   );
 }
 
-export function IntroScreen(data: { season: SeasonData | null; personas: PersonasData | null; signers: number | null }) {
+export function IntroScreen(data: { season: SeasonData | null; personas: PersonasData | null; yearbook: ReactNode }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const [addr, setAddr] = useState('');
@@ -152,7 +152,7 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
         {data.personas && <CardSet personas={data.personas} />}
         {data.season && <TopRealms season={data.season} />}
         {data.personas && <Crowd season={data.season} personas={data.personas} />}
-        {data.signers !== null && <YearbookLine signers={data.signers} />}
+        {data.yearbook}
         <HowCard />
         <Closing onAction={toForm} />
       </main>
