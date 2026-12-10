@@ -36,6 +36,30 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
 
+  # The yearbook realms, against gno master.
+  gno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: gnolang/gno
+          path: .gnoroot
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: .gnoroot/go.mod
+          cache-dependency-path: .gnoroot/go.sum
+      - run: go build -o "$RUNNER_TEMP/gno" ./gnovm/cmd/gno
+        working-directory: .gnoroot
+      - name: gno fmt, lint, test
+        working-directory: gno
+        env:
+          GNOROOT: ${{ github.workspace }}/.gnoroot
+        run: |
+          "$RUNNER_TEMP/gno" fmt -diff ./r/wrapped ./r/wrapped/v2
+          "$RUNNER_TEMP/gno" lint ./r/wrapped ./r/wrapped/v2
+          "$RUNNER_TEMP/gno" test -v ./r/wrapped ./r/wrapped/v2
+
   web:
     runs-on: ubuntu-latest
     defaults:
