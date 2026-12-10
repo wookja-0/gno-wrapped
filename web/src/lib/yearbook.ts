@@ -19,8 +19,9 @@ export interface Claim {
 }
 
 /** /api/claim's answer: the snapshot entry (null when the snapshot hasn't got the address) and the
- *  persona the address signed with on chain (null until it signs). */
-export interface YearbookStatus { claim: Claim | null; signed: string | null }
+ *  persona the address signed with on chain (null until it signs). `chain: 'down'` when the chain
+ *  didn't answer, so `signed` is unknown (null) and signing waits. */
+export interface YearbookStatus { claim: Claim | null; signed: string | null; chain?: 'down' }
 
 /** The realm's limit, in characters (it counts runes, as [...s] does). */
 export const MESSAGE_MAX = 140;
@@ -50,7 +51,11 @@ export function signDemoMsg(caller: string, message: string) {
 
 /** An Adena DoContract answer: `{ code, status, type, message, data }`; on a chain error, data has its log. */
 export interface AdenaTxResponse { status?: string; type?: string; message?: string; data?: unknown }
-export type SignOutcome = 'signed' | 'rejected' | 'locked' | 'not-on-chain' | 'no-funds' | 'failed';
+export type SignOutcome = 'signed' | 'rejected' | 'locked' | 'not-on-chain' | 'no-funds' | 'chain-down' | 'failed';
+// Adena or the browser couldn't reach the chain's RPC: fetch failures as Chrome, Firefox and Safari word
+// them, Node's socket errors, timeouts, and the gateway's 502/503/504.
+const CHAIN_DOWN =
+  /network ?error|network request failed|failed to fetch|fetch failed|load failed|timed? ?out|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|socket hang up|bad gateway|service unavailable|gateway time-?out|\b(?:status|code|http|rpc|error)\b\W{0,3}50[234]\b/i;
 export function signOutcome(r: AdenaTxResponse | null | undefined): SignOutcome {
   if (r?.status === 'success') return 'signed';
   switch (r?.type) {
@@ -62,6 +67,7 @@ export function signOutcome(r: AdenaTxResponse | null | undefined): SignOutcome 
   // the realm's panics: no root posted for the season yet, or one other than the snapshot's
   if (/proof does not match|unknown season/.test(detail)) return 'not-on-chain';
   if (/insufficient/i.test(detail)) return 'no-funds';
+  if (CHAIN_DOWN.test(`${r?.type ?? ''} ${detail}`)) return 'chain-down';
   return 'failed';
 }
 

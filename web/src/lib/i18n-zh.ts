@@ -187,6 +187,8 @@ export const zh: Copy = {
   ybErrNotOnChain: '本赛季的数据还没有上链，请稍后再试。',
   ybErrFunds: '测试 GNOT 不足以支付手续费。请先从水龙头领取，再重试。',
   ybErrFailed: '签名没有成功，请重试。',
+  ybErrChainDown: '测试网没有响应，请几分钟后重试。',
+  ybChainDown: 'gno.land 测试网暂时没有响应，签名已暂停。此卡片会自动重新检查。',
   errWalletDup: '这个钱包已经添加过了。', errWalletsMax: (max) => `一次最多 ${max} 个钱包。`,
   introSeveral: '有多个钱包？用逗号分隔粘贴它们的地址。',
   introPickCta: '找到你的角色',

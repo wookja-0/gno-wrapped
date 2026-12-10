@@ -1052,6 +1052,19 @@ test.describe('yearbook', () => {
     await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toBeDisabled();
   });
 
+  test("the testnet doesn't answer: says so, holds the button, and comes back by itself", async ({ page }) => {
+    await page.clock.install();
+    let down = true;
+    await page.route('**/api/claim/**', (r) => r.fulfill({ json: { claim: CLAIM, signed: null, ...(down ? { chain: 'down' } : {}) } }));
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await expect(card(page).getByRole('status')).toHaveText("The gno.land testnet isn't answering right now, so signing is paused. This card checks again by itself.");
+    await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toBeDisabled();
+    down = false;
+    await page.clock.runFor(30_000);
+    await expect(card(page).getByRole('status')).toHaveCount(0);
+    await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toBeEnabled();
+  });
+
   test('no claim for the address: no card', async ({ page }) => {
     await yearbook(page, { claim: null, signed: null });
     await open(page, `/s1/${ADDR}?fixture=full`);

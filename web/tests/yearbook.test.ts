@@ -25,7 +25,20 @@ describe('signOutcome', () => {
     [{ status: 'failure', type: 'TRANSACTION_FAILED', data: { error: 'unknown season s1' } }, 'not-on-chain'],
     [{ status: 'failure', type: 'TRANSACTION_FAILED', data: { log: 'insufficient funds to pay for fees' } }, 'no-funds'],
     [{ status: 'failure', type: 'TRANSACTION_FAILED' }, 'failed'],
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', data: { log: 'panic: out of gas in location: 5030' } }, 'failed'],
     [undefined, 'failed'],
+    // the chain's RPC out of reach: distinct from a transaction the chain turned down
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', message: 'Failed to fetch' }, 'chain-down'],
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', message: 'NetworkError when attempting to fetch resource.' }, 'chain-down'],
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', message: 'Load failed' }, 'chain-down'],
+    [{ status: 'failure', type: 'NETWORK_TIMEOUT' }, 'chain-down'],
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', message: 'Request timed out' }, 'chain-down'],
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', data: { error: 'connect ECONNREFUSED 127.0.0.1:26657' } }, 'chain-down'],
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', message: 'Request failed with status code 502' }, 'chain-down'],
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', data: { status: 503 } }, 'chain-down'],
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', message: '504 Gateway Timeout' }, 'chain-down'],
+    // a chain answer that names its own cause still says what it is
+    [{ status: 'failure', type: 'TRANSACTION_FAILED', data: { log: 'insufficient funds to pay for fees' } }, 'no-funds'],
   ])('%j → %s', (r, want) => {
     expect(signOutcome(r)).toBe(want);
   });
