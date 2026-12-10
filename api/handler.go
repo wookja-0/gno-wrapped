@@ -50,6 +50,17 @@ func newHandler(st *store) http.Handler {
 		b, err := st.shared(season, id)
 		respond(w, b, err, "no recap for this share link")
 	})
+	// The yearbook claim: the address's leaf and proof from the batch's last `wrapped claim` snapshot,
+	// the arguments of the realm's Sign. By address only: a proof names its address.
+	mux.HandleFunc("GET /v1/{season}/claim/{address}", func(w http.ResponseWriter, r *http.Request) {
+		season, address := r.PathValue("season"), strings.ToLower(r.PathValue("address"))
+		if !seasonRE.MatchString(season) || !addressRE.MatchString(address) {
+			fail(w, http.StatusBadRequest, "invalid season or address")
+			return
+		}
+		b, err := st.claim(season, address)
+		respond(w, b, err, "no claim for this address")
+	})
 	// The calendar's day list: that day's first txs, by address only (hashes lead to the address, so
 	// there is no share-link version).
 	mux.HandleFunc("GET /v1/{season}/{address}/days/{date}", func(w http.ResponseWriter, r *http.Request) {
