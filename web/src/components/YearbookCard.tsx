@@ -16,6 +16,26 @@ interface AdenaProvider {
   DoContract(tx: { messages: object[]; memo?: string; networkInfo?: { chainId: string; rpcUrl: string } }): Promise<AdenaTxResponse>;
 }
 
+// Every 4s for up to 3 minutes, the persona the address has signed with, read off the chain through
+// the claim route; never settles otherwise (so it only wins a race when the signature is there).
+function signedOnChain(season: string, address: string, stop: { done: boolean }): Promise<string> {
+  return new Promise((resolve) => {
+    const until = Date.now() + 180_000;
+    const tick = async () => {
+      if (stop.done || Date.now() > until) return;
+      try {
+        const r = await fetch(`/api/claim/${season}/${address}`, { cache: 'no-store' });
+        const s = r.ok ? ((await r.json()) as YearbookStatus) : null;
+        if (s?.signed && !stop.done) return resolve(s.signed);
+      } catch {
+        // try again
+      }
+      setTimeout(tick, 4000);
+    };
+    setTimeout(tick, 4000);
+  });
+}
+
 /**
  * The owner's "sign the yearbook" card: with Adena, the recap's address records its persona and
  * achievements in the yearbook realm, proven by the batch's claim snapshot. Hidden while the
@@ -61,12 +81,19 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
       if (got !== 'connected') return setErr(fail[got]);
       const who = acc.data?.address?.toLowerCase() ?? '';
       if (who !== address) return setErr(c.ybErrAccount(who ? shortAddress(who) : '?'));
-      const res = await adena.DoContract({
+      const sent = adena.DoContract({
         messages: [signMsg(address, claim, message)],
         memo: '',
         networkInfo: { chainId: CONFIG.YEARBOOK.CHAIN_ID, rpcUrl: CONFIG.YEARBOOK.RPC_URL },
       });
-      const out = signOutcome(res);
+      // Adena doesn't always answer once it has switched networks for the transaction, though the
+      // transaction goes through: so the chain is asked too, and whichever answers first decides.
+      const stop = { done: false };
+      const onChain = signedOnChain(season, address, stop);
+      const first = await Promise.race([sent.then((r) => ({ r })), onChain.then((p) => ({ p }))]);
+      stop.done = true;
+      if ('p' in first) return setStatus({ ...status, signed: first.p });
+      const out = signOutcome(first.r);
       if (out === 'signed') setStatus({ ...status, signed: claim.persona });
       else setErr({ rejected: c.ybErrCancel, locked: c.ybErrLocked, 'not-on-chain': c.ybErrNotOnChain, 'no-funds': c.ybErrFunds, failed: c.ybErrFailed }[out]);
     } catch {
