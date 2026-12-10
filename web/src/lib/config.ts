@@ -5,11 +5,11 @@ export const CONFIG = {
   // TODO: production origin. Share links are SHARE_BASE_URL/<season.id>/<address>.
   SHARE_BASE_URL: process.env.NEXT_PUBLIC_SHARE_BASE_URL ?? 'https://wrapped.example',
   // TODO: confirm hashtag and share copy with marketing.
-  SHARE_HASHTAG: '#GnoWrapped',
+  SHARE_HASHTAG: '#RealmWrapped',
   // Season the intro screen shows and sends people to (must match the batch's season).
   CURRENT_SEASON: { id: 's1', start: '2026-09-12', end: '2026-12-31' },
   // TODO: confirm. Download file name; {season} is replaced by season.id.
-  DOWNLOAD_FILENAME: 'gno-wrapped-{season}.png',
+  DOWNLOAD_FILENAME: 'realm-wrapped-{season}.png',
   // FuelSlide line tiers in GNOT, from the real distribution (p90 ≈ 0.96, p99 ≈ 13 on 2026-10-19).
   GAS_TIERS: { MID_FROM: 1, HIGH_FROM: 10 },
   // Explorer / DEX the recap links out to. Gnoscan defaults to mainnet (gnoland-1), so no chain param.

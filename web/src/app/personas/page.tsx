@@ -6,8 +6,8 @@ import { CONFIG } from '@/lib/config';
 import { getPersonasOrFixture } from '@/lib/data';
 
 export const metadata: Metadata = {
-  title: 'Personas · Gno Wrapped',
-  description: 'How Gno Wrapped picks your season persona: nine personas, checked in order, from your on-chain activity.',
+  title: 'Personas · Realm Wrapped',
+  description: 'How Realm Wrapped picks your season persona: nine personas, checked in order, from your on-chain activity.',
 };
 
 // Counts come from the live batch output via the api, so they're read at request time (the static

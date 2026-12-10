@@ -2,16 +2,14 @@
 
 import { useRef } from 'react';
 import Link from 'next/link';
-import { achievementIcon } from '@/lib/art';
-import { seasonPill } from '@/lib/summary';
 import { personaIn } from '@/lib/i18n';
 import { ACHIEVEMENT_ORDER, CAL_COLORS, compareRows, weekLevel, type WrappedData } from '@/lib/wrapped';
 import { CompareForm } from './CompareForm';
 import { useSpotlight } from './Spotlight';
+import { AchievementIcon, PersonaMedal } from './PersonaIcon';
 import { useCopy } from './useLocale';
-import { PersonaBadge, Pill, Pixel } from './pixel';
 import { useHydrated } from './useReducedMotion';
-import { Footer, Nav, Reveal, Starfield } from './web';
+import { Footer, Nav, Reveal, Backdrop } from './web';
 
 const SIDES = ['A', 'B'] as const;
 
@@ -32,10 +30,9 @@ export function CompareView({ a, b }: { a: WrappedData; b: WrappedData }) {
 
   return (
     <div className="gw-page" data-hydrated={hydrated || undefined}>
-      <Starfield />
+      <Backdrop />
       <Nav />
       <main className="gw-main gw-personas" ref={main}>
-        <Reveal><Pill>{seasonPill(season)}</Pill></Reveal>
         <Reveal delay={80}><h1 className="gw-h1">{c.compareTitle}</h1></Reveal>
         <Reveal delay={160}>
           <p className="gw-lede">{c.compareLede(season)}</p>
@@ -47,7 +44,7 @@ export function CompareView({ a, b }: { a: WrappedData; b: WrappedData }) {
             {both.map((d, i) => { const p = personaIn(c, d.persona); return (
               <div key={SIDES[i]} className="gw-compare-head">
                 <span className="gw-pixel-label gw-compare-side">{SIDES[i]}</span>
-                <PersonaBadge id={d.persona?.id ?? ''} p={3} label={c.badge(p?.title ?? c.persona)} />
+                <PersonaMedal id={d.persona?.id ?? ''} size={72} label={c.badge(p?.title ?? c.persona)} />
                 <span className="gw-compare-persona">{p?.title}</span>
                 <Link href={`/${season.id}/s/${d.shareId}`} className="gw-ext" style={{ margin: 0 }}>{c.openRecap}</Link>
               </div>
@@ -98,7 +95,7 @@ export function CompareView({ a, b }: { a: WrappedData; b: WrappedData }) {
                   {ids.length ? (
                     <ul>
                       {ids.map((id) => (
-                        <li key={id}><Pixel art={achievementIcon(id, 3)} />{c.achievement(id).title}</li>
+                        <li key={id}><AchievementIcon id={id} size={36} />{c.achievement(id).title}</li>
                       ))}
                     </ul>
                   ) : <p className="gw-hint">{c.noneYet}</p>}

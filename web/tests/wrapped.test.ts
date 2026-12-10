@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createLimiter } from '../src/lib/limiter';
 import { cardVm } from '../src/lib/summary';
-import { achievementIconRows, PERSONA_IDS, personaBadge, personaBadgeRows, personaOrbit, personaSymbolRows } from '../src/lib/art';
+import { achievementIconRows, PERSONA_COLORS, PERSONA_IDS, personaBadge, personaBadgeRows, personaColors, personaSymbolRows } from '../src/lib/art';
 import {
   ACHIEVEMENT_ORDER, arrivalText, CAL_COLORS, calendarDays, calendarMonths, builderHeadline, calendarWeeks, storyIds, compareRows, defiLines, governanceLines, realmUseText, successRate, successText, topPairText, countdownText, parseShareId, dayLevel, daysLeft, dayText, dayTxAction, daySeries, peakIndex, seasonDays, visitDiff, visitSnapshot, weekLevel, weekText, builderCards, fmtGas, timeline, gnoscanAccount, gnoscanRealm, gnoscanTx, personaRankText, personaRuleText, personaWhy, rankTopPct, shareLink, sharePost, X_MAX, xLength, fuelLine, gasPerTx, isEmpty, ogRankCard, realmShortName,
   slideIds, summaryRank, truncMid, validate, weekRange, type WrappedData,
@@ -121,7 +121,7 @@ describe('share post', () => {
       'Unwrap yours 👇',
       'https://wrapped.example/s1/s/fxfull000000',
       '',
-      '#GnoWrapped',
+      '#RealmWrapped',
     ].join('\n'));
   });
   it('whale: top rank and day 1', () => {
@@ -371,9 +371,10 @@ describe('personas and share links', () => {
     expect(personaRuleText({ kind: 'share', category: 'play', min: 0.5 })).toBe('At least 50% of your moves were on-chain games.');
     expect(personaRuleText({ kind: 'firstDay', max: 3 })).toBe('First transaction within the first 3 days of mainnet.');
   });
-  it('has 9 badges with 14x14 symbols in a 24x24 medallion', () => {
+  it('has 9 badges with 14x14 symbols in a 24x24 medallion, each in its own colours', () => {
     expect(PERSONA_IDS).toHaveLength(9);
     for (const id of PERSONA_IDS) {
+      expect(Object.values(PERSONA_COLORS[id]).every((x) => /^#[0-9A-F]{6}$/i.test(x)), id).toBe(true);
       const rows = personaSymbolRows(id);
       expect(rows.length, id).toBe(14);
       expect(rows.every((r) => r.length === 14), id).toBe(true);
@@ -386,12 +387,8 @@ describe('personas and share links', () => {
     expect(personaBadgeRows('nope')).toEqual(personaBadgeRows(''));
     expect(personaBadge('nope', 1).cols).toBe(24);
   });
-  it('draws the hero orbit inside its 34x34 box', () => {
-    for (const id of PERSONA_IDS) {
-      const runs = personaOrbit(id);
-      expect(runs.length, id).toBeGreaterThan(10);
-      expect(runs.every((r) => r.x >= 0 && r.y >= 0 && r.x + r.w <= 34 && r.y < 34), id).toBe(true);
-    }
+  it('falls back to neutral colours for an unknown persona', () => {
+    expect(personaColors('nope').mid).toBe(personaColors('').mid);
   });
 });
 

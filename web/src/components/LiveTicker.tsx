@@ -42,7 +42,7 @@ export function LiveTicker({ onFinal }: { onFinal?: (final: boolean) => void }) 
     return (
       <p className="gw-live" role="status" aria-live="off" aria-label={c.finalLabel}>
         <span className="gw-live-dot gw-live-dot-final" aria-hidden="true" />
-        <span className="gw-pixel-label" style={{ color: '#FF8A3D' }}>FINAL</span>
+        <span className="gw-pixel-label" style={{ color: 'var(--accent)' }}>FINAL</span>
         <span>{c.addresses(live.addresses)}</span>
         <span>{c.transactions(live.transactions)}</span>
       </p>
@@ -51,7 +51,7 @@ export function LiveTicker({ onFinal }: { onFinal?: (final: boolean) => void }) 
   return (
     <p className="gw-live" role="status" aria-live="off" aria-label={c.liveLabel}>
       <span className="gw-live-dot" aria-hidden="true" />
-      <span className="gw-pixel-label" style={{ color: '#5BD15B' }}>LIVE</span>
+      <span className="gw-pixel-label" style={{ color: 'var(--ok)' }}>LIVE</span>
       <span>{c.addresses(live.addresses)}</span>
       <span>{c.transactions(live.transactions)}</span>
       <ExtLink key={bump} href={gnoscanBlock(live.height)} className="gw-ext gw-live-block gw-mono" label={c.blockOnGnoscan(live.height)}>{c.block(live.height)}</ExtLink>

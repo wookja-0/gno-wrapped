@@ -2,13 +2,13 @@
 
 import { useRef } from 'react';
 import Link from 'next/link';
-import { achievementIcon, personaColors } from '@/lib/art';
+import { personaColors } from '@/lib/art';
 import { ACHIEVEMENT_ORDER, type PersonasData } from '@/lib/wrapped';
-import { PersonaBadge, Pill, Pixel } from './pixel';
 import { Tilt } from './Tilt';
 import { useSpotlight } from './Spotlight';
+import { AchievementIcon, PersonaMedal } from './PersonaIcon';
 import { useCopy } from './useLocale';
-import { Footer, Nav, Reveal, Starfield } from './web';
+import { Footer, Nav, Reveal, Backdrop } from './web';
 
 /** /personas: every persona, the rule that picks it, and how many addresses got it. */
 export function PersonasView({ data, loading }: { data: PersonasData | null; loading?: boolean }) {
@@ -18,10 +18,9 @@ export function PersonasView({ data, loading }: { data: PersonasData | null; loa
   const list = data?.personas ?? [];
   return (
     <div className="gw-page">
-      <Starfield />
+      <Backdrop />
       <Nav />
       <main className="gw-main gw-personas" ref={main}>
-        <Reveal><Pill>{t.personasPill}</Pill></Reveal>
         <Reveal delay={80}><h1 className="gw-h1">{t.personasTitle}</h1></Reveal>
         <Reveal delay={160}>
           <p className="gw-lede">{t.personasLede}</p>
@@ -38,9 +37,9 @@ export function PersonasView({ data, loading }: { data: PersonasData | null; loa
                 {/* the whole card opens the persona: over this list as a modal (app/personas/@modal) */}
                 <Link href={`/personas/${p.id}`} scroll={false} className="gw-persona-card" aria-label={t.personaDetailsLabel(t.personaTitle(p.id, p.title))}>
                 <div className="gw-persona-order gw-pixel-label" style={{ color: c.hi }}>{String(i + 1).padStart(2, '0')}</div>
-                <div className="gw-persona-tile" style={{ background: c.deep, borderColor: c.edge }}>
+                <div className="gw-persona-tile">
                   <Tilt shape="badge" max={16}>
-                    <PersonaBadge id={p.id} p={4} label={t.badge(t.personaTitle(p.id, p.title))} foil />
+                    <PersonaMedal id={p.id} size={96} label={t.badge(t.personaTitle(p.id, p.title))} />
                   </Tilt>
                 </div>
                 <div style={{ minWidth: 0 }}>
@@ -68,12 +67,12 @@ export function PersonasView({ data, loading }: { data: PersonasData | null; loa
               const n = data?.achievements?.[id];
               return (
                 <Reveal as="li" key={id} className="gw-ach" delay={(i % 3) * 70}>
-                  <Pixel art={achievementIcon(id, 4)} />
+                  <AchievementIcon id={id} />
                   <div style={{ minWidth: 0 }}>
                     <div className="gw-ach-title">{t.achievement(id).title}</div>
                     <div className="gw-ach-text">{t.achievement(id).rule}</div>
                     {data && n !== undefined && (
-                      <div className="gw-ach-text" style={{ color: '#A3AED6' }}>{t.achievementShare((n / data.addresses) * 100, n)}</div>
+                      <div className="gw-ach-text" style={{ color: 'var(--ink-3)' }}>{t.achievementShare((n / data.addresses) * 100, n)}</div>
                     )}
                   </div>
                 </Reveal>

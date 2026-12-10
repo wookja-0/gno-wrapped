@@ -22,8 +22,8 @@ const ogImage = (season: string, address: string, fixture?: string) => `/api/og/
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { season, address, fixture, data } = await load(props);
-  if (isEmpty(data)) return { title: 'Gno Wrapped' };
-  const title = `${data!.persona?.title ?? 'My season'} · Gno Wrapped`;
+  if (isEmpty(data)) return { title: 'Realm Wrapped' };
+  const title = `${data!.persona?.title ?? 'My season'} · Realm Wrapped`;
   const image = ogImage(season, address, fixture);
   return {
     title,

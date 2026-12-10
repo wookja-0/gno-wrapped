@@ -2,15 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { achievementIcon } from '@/lib/art';
 import { personaIn } from '@/lib/i18n';
 import { ACHIEVEMENT_ORDER, CAL_COLORS, earnedIds, fmt, storyIds, TIMING, weekLevel, xIntentUrl, type StoryId, type WrappedData } from '@/lib/wrapped';
 import { XIcon } from './BrandIcons';
 import { Tilt } from './Tilt';
 import { useClock } from './HourlyChart';
-import { PersonaBadge, Pill, Pixel, Wordmark } from './pixel';
+import { AchievementIcon, PersonaMedal, MetricIcon } from './PersonaIcon';
 import { useCopy } from './useLocale';
-import { PathText } from './web';
+import { Logo, PathText } from './web';
 
 /**
  * Story mode: the recap as full-screen vertical cards, Spotify Wrapped style. Tap the right side for
@@ -128,14 +127,14 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
   const slides: Record<StoryId, () => ReactNode> = {
     intro: () => (
       <>
-        <div className="gw-story-mark"><Wordmark p={6} twoLines /></div>
+        <div className="gw-story-mark"><Logo p={2} onDark /></div>
         <h2 className="gw-story-title">{s.introTitle(sh, d.season)}</h2>
         <p className="gw-story-line">{d.final ? s.introLineFinal : s.introLine}</p>
       </>
     ),
     arrival: () => (
       <>
-        <Pill>ARRIVAL</Pill>
+        <MetricIcon id="arrival" size={48} />
         <p className="gw-story-kicker">{s.arrived(sh, d.firstTx!.date)}</p>
         <Big value={c.statDay(d.firstTx!.mainnetDay)} label={d.firstTx!.mainnetDay === 1 ? s.dayOne : s.ofMainnet} />
         {c.arrivalText(d) && <p className="gw-story-line">{c.arrivalText(d)}</p>}
@@ -143,7 +142,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
     ),
     activity: () => (
       <>
-        <Pill>ACTIVITY</Pill>
+        <MetricIcon id="transactions" size={48} />
         <p className="gw-story-kicker">{s.sent(sh)}</p>
         <Big value={fmt(d.txCount)} label={c.txPlural(d.txCount)} />
         <Parts className="gw-story-line" parts={s.moreActive(d.percentile)} />
@@ -151,7 +150,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
     ),
     calendar: () => (
       <>
-        <Pill>CALENDAR</Pill>
+        <MetricIcon id="days" size={48} />
         <p className="gw-story-kicker">{s.showedUp(sh)}</p>
         <Big value={fmt(d.calendar!.activeDays)} label={s.dayPlural(d.calendar!.activeDays)} />
         <Parts className="gw-story-line" parts={s.streak(d.calendar!.longestStreak)} />
@@ -160,7 +159,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
     ),
     clock: () => (
       <>
-        <Pill>CLOCK</Pill>
+        <MetricIcon id="time" size={48} />
         <p className="gw-story-kicker">{s.byTheClock}</p>
         <h2 className="gw-story-persona">{clock.type && c.chronotype(clock.type.id)}</h2>
         {clock.type && <p className="gw-story-line">{c.chronotypeLine(clock.type)}</p>}
@@ -171,7 +170,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
       const top = d.topRealms[0];
       return (
         <>
-          <Pill>TOP REALM</Pill>
+          <MetricIcon id="realms" size={48} />
           <p className="gw-story-kicker">{s.topRealm(sh)}</p>
           <PathText path={top.path} max={30} narrowMax={24} className="gw-story-path" />
           <Big value={fmt(top.calls)} label={s.callsMostly(top.calls, top.topFunc)} />
@@ -181,7 +180,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
     },
     defi: () => (
       <>
-        <Pill>DEFI</Pill>
+        <MetricIcon id="swaps" size={48} />
         <p className="gw-story-kicker">{s.onGnoSwap(sh)}</p>
         <Big value={fmt(d.swaps?.count ?? 0)} label={s.swapPlural(d.swaps?.count ?? 0)} />
         {c.topPairText(d) && <p className="gw-story-line">{c.favoritePair}<strong>{c.topPairText(d)}</strong></p>}
@@ -189,7 +188,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
     ),
     builder: () => (
       <>
-        <Pill>BUILDER</Pill>
+        <MetricIcon id="code" size={48} />
         <p className="gw-story-kicker">{s.deployed(sh)}</p>
         <Big value={fmt(d.deployedRealms.length)} label={c.realmPlural(d.deployedRealms.length)} />
         {s.builderLine(d) && <p className="gw-story-line">{s.builderLine(d)}</p>}
@@ -197,7 +196,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
     ),
     governance: () => (
       <>
-        <Pill>GOVERNANCE</Pill>
+        <MetricIcon id="log" size={48} />
         <p className="gw-story-kicker">{s.hadSay(sh)}</p>
         <ul className="gw-story-list">
           {c.governanceLines(d).map((l) => <li key={l.label}><strong>{l.value}</strong> {l.label}</li>)}
@@ -206,11 +205,11 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
     ),
     achievements: () => (
       <>
-        <Pill>ACHIEVEMENTS</Pill>
+        <MetricIcon id="rank" size={48} />
         <p className="gw-story-kicker">{s.unlocked(sh)}</p>
         <ul className="gw-story-ach">
           {ACHIEVEMENT_ORDER.filter((a) => d.achievements!.some((x) => x.id === a)).map((a) => (
-            <li key={a}><Pixel art={achievementIcon(a, 4)} />{c.achievement(a).title}</li>
+            <li key={a}><AchievementIcon id={a} />{c.achievement(a).title}</li>
           ))}
         </ul>
       </>
@@ -219,7 +218,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
       <>
         <p className="gw-story-kicker">{s.persona(sh)}</p>
         <Tilt shape="badge" max={14}>
-          <PersonaBadge id={d.persona!.id} p={6} label={c.badge(persona.title)} foil />
+          <PersonaMedal id={d.persona!.id} size={144} label={c.badge(persona.title)} />
         </Tilt>
         <h2 className="gw-story-persona">{persona.title}</h2>
         <p className="gw-story-line">{persona.line}</p>
@@ -234,7 +233,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
           // the season is over: a certificate of it, to share or save
           <div className="gw-story-cert">
             <span className="gw-pixel-label gw-story-cert-tag">{s.complete(d.season)}</span>
-            <PersonaBadge id={d.persona.id} p={4} label={c.badge(persona.title)} />
+            <PersonaMedal id={d.persona.id} size={96} label={c.badge(persona.title)} />
             <strong>{persona.title}</strong>
             <span>{c.transactions(d.txCount)} · {c.achievementsOf(earnedIds(d).length)}</span>
           </div>

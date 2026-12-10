@@ -5,8 +5,8 @@ import { chronotype, fmt, hourLabel, localHours, peakIndex, tzLabel, tzShift, ty
 import { DataTable, ViewSwitch, type View } from './ChartTable';
 import { useCopy } from './useLocale';
 import { useTzOffset } from './useReducedMotion';
-import { Pill } from './pixel';
 import { Card } from './web';
+import { MetricIcon } from './PersonaIcon';
 
 /** The recap's hours in the viewer's time zone (the batch counts by UTC hour): the counts, peak and chronotype. */
 export function useClock(d: WrappedData) {
@@ -23,13 +23,13 @@ export function ClockCard({ data }: { data: WrappedData }) {
   const [busyPre, busyHour] = c.busiestHour(Math.max(0, clock.peak));
   return (
     <Card label="Clock" className="gw-span-12">
-      <Pill>CLOCK</Pill>
+      <MetricIcon id="time" size={48} />
       <p className="gw-kicker">{c.clockKicker}</p>
       <div className="gw-clock">
         <div>
           <h3 className="gw-clock-type">{c.chronotype(clock.type.id)}</h3>
-          <p className="gw-body-strong" style={{ color: '#C9D3F5' }}>{c.chronotypeLine(clock.type)}</p>
-          <p className="gw-body-strong">{busyPre}<span style={{ color: '#FF8A3D' }}>{busyHour}</span></p>
+          <p className="gw-body-strong" style={{ color: 'var(--ink-2)' }}>{c.chronotypeLine(clock.type)}</p>
+          <p className="gw-body-strong">{busyPre}<span style={{ color: 'var(--c-coral)' }}>{busyHour}</span></p>
           <p className="gw-hint">{c.clockTz(clock.tz, clock.rounded)}</p>
         </div>
         <HourlyChart hours={clock.hours} peak={clock.peak} />
@@ -79,11 +79,11 @@ export function HourlyChart({ hours, peak }: { hours: number[]; peak: number }) 
           >
             {hours.map((n, h) => (
               <div key={h} data-i={h} className={`gw-daily-slot ${active === h ? 'gw-daily-active' : ''}`}>
-                {n > 0 && <div className="gw-daily-bar" style={{ height: `${Math.max(2, (n / max) * 100)}%`, background: h === peak ? '#FF8A3D' : '#3D8BFF' }} />}
+                {n > 0 && <div className="gw-daily-bar" style={{ height: `${Math.max(2, (n / max) * 100)}%`, background: h === peak ? 'var(--c-coral)' : 'var(--accent)' }} />}
               </div>
             ))}
           </div>
-          <div style={{ height: 2, background: '#2A3566' }} />
+          <div style={{ height: 2, background: 'var(--line)' }} />
           <div className="gw-axis gw-mono" style={{ fontSize: 11 }}>
             {[0, 6, 12, 18, 24].map((h) => <span key={h}>{hourLabel(h)}</span>)}
           </div>

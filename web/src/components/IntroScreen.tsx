@@ -1,30 +1,43 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { CONFIG } from '@/lib/config';
 import { track } from '@/lib/track';
-import { adenaOutcome, ADDRESS_RE, fmtShort, parseAddresses, WALLETS_MAX, walletEnv, walletsHref, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
-import Link from 'next/link';
+import { adenaOutcome, ADDRESS_RE, parseAddresses, WALLETS_MAX, walletEnv, walletsHref, type AdenaResponse, type PersonasData, type SeasonData, type WalletEnv } from '@/lib/wrapped';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
-import { PersonaPick } from './PersonaPick';
-import { useSpotlight } from './Spotlight';
+import { personaBadge } from '@/lib/art';
+import { GnolandMark } from './EcosystemLinks';
+import { PixelImg } from './pixel';
+import { CardSet, Closing, Crowd, HowCard, SeasonNumbers, TopRealms, YearbookLine } from './HomeSections';
 import { LiveTicker } from './LiveTicker';
 import { SeasonCountdown } from './SeasonCountdown';
-import { Pill, Wordmark } from './pixel';
 import { useCopy } from './useLocale';
 import { useHydrated } from './useReducedMotion';
-import { Footer, Nav, Starfield } from './web';
-
-const RISE = (delay: number) => `gwRise 640ms cubic-bezier(.2,.8,.2,1) ${delay}ms both`;
+import { Backdrop, Footer, Icon, Nav, WALLET } from './web';
 
 interface AdenaProvider {
   AddEstablish(name: string): Promise<AdenaResponse>;
   GetAccount(): Promise<AdenaResponse>;
 }
 
-export function IntroScreen() {
+// persona badges scattered around the title: id, pixel size, left, top (of the hero card), tilt
+const HERO_BADGES: [string, number, string, string, number][] = [
+  ['builder', 4, '7%', '14%', -10], ['defi-pilot', 3, '15%', '52%', 8], ['collector', 3, '4%', '70%', -6],
+  ['realm-hopper', 4, '84%', '12%', 9], ['player-one', 3, '78%', '50%', -8], ['validator', 3, '89%', '68%', 6],
+];
+
+/** Three short strokes beside the headline's last word, drawn like a pen flick. */
+function Spark() {
+  return (
+    <svg className="gw-spark" width="34" height="30" viewBox="0 0 34 30" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+      <path d="M5 13 3 3M14 14 22 4M17 22l12-2" />
+    </svg>
+  );
+}
+
+export function IntroScreen(data: { season: SeasonData | null; personas: PersonasData | null; signers: number | null }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const [addr, setAddr] = useState('');
@@ -32,10 +45,7 @@ export function IntroScreen() {
   const [final, setFinal] = useState(false); // from the ticker: the season is over
   const [help, setHelp] = useState<{ kind: AdenaHelpKind; env: WalletEnv } | null>(null);
   const c = useCopy();
-  const main = useRef<HTMLElement>(null);
-  useSpotlight(main);
   const season = CONFIG.CURRENT_SEASON;
-  const seasonPill = `MAINNET ${season.id.toUpperCase()} / ${fmtShort(season.start).toUpperCase()} - ${fmtShort(season.end).toUpperCase()}`;
 
   const open = (a: string) => {
     const fixture = CONFIG.SHOW_SAMPLE_BUTTONS && a === CONFIG.SAMPLE_ACTIVE_ADDRESS ? '?fixture=full' : '';
@@ -65,7 +75,7 @@ export function IntroScreen() {
     if (!adena) return setHelp({ kind: env === 'unsupported' ? 'unsupported' : 'install', env });
     const fail = { locked: c.errAdenaLocked, rejected: c.errAdenaCancel, failed: c.errAdenaRead } as const;
     try {
-      const est = adenaOutcome(await adena.AddEstablish('Gno Wrapped'));
+      const est = adenaOutcome(await adena.AddEstablish('Realm Wrapped'));
       if (est === 'no-account') return setHelp({ kind: 'no-account', env });
       if (est !== 'connected') return setErr(fail[est]);
       const res = await adena.GetAccount();
@@ -82,53 +92,69 @@ export function IntroScreen() {
     }
   };
 
+  const toForm = () => {
+    const el = document.getElementById('gw-addr');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el?.focus({ preventScroll: true });
+  };
+
   return (
     <div className="gw-page" data-hydrated={hydrated || undefined}>
-      <Starfield />
+      <Backdrop />
       <Nav />
-      <main className="gw-main gw-intro" ref={main}>
-        <div className="gw-intro-copy">
-        <div style={{ animation: RISE(0), display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-          <Pill>{seasonPill}</Pill>
-          <SeasonCountdown season={season} final={final} />
+      <div className="gw-hero-card">
+        {/* the season's badges, scattered around the title */}
+        <div className="gw-hero-badges" aria-hidden="true">
+          {HERO_BADGES.map(([id, p, x, y, r], i) => (
+            <span key={id} style={{ left: x, top: y, ['--r' as string]: `${r}deg`, animationDelay: `${i * -0.7}s` }}><PixelImg art={personaBadge(id, p)} /></span>
+          ))}
         </div>
-        <LiveTicker onFinal={setFinal} />
-        <div className="gw-intro-mark" style={{ animation: RISE(80) }}>
-          <div className="gw-wide-only"><Wordmark p={9} twoLines /></div>
-          <div className="gw-narrow-only"><Wordmark p={6} twoLines /></div>
-        </div>
-        <h1 className="gw-h1" style={{ animation: RISE(160) }}>{c.introTitle(season)}</h1>
-        <p className="gw-lede" style={{ animation: RISE(200) }}>{c.introLede}</p>
-        <div className="gw-intro-form" style={{ animation: RISE(240) }}>
-          <button type="button" className="gw-btn gw-btn-primary gw-btn-lg" onClick={connect}>
-            <AdenaIcon size={24} />
-            {c.connectAdena}
-          </button>
-          <div className="gw-divider">{c.orPaste}</div>
-          <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <label htmlFor="gw-addr" style={{ fontSize: 13, fontWeight: 500, color: '#A3AED6' }}>{c.walletAddress}</label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input id="gw-addr" className="gw-input" value={addr} onChange={(e) => { setAddr(e.target.value); setErr(''); }} placeholder="g1…" autoComplete="off" spellCheck={false} aria-invalid={!!err} style={{ borderColor: err ? '#FFB27A' : undefined }} />
-              <button type="submit" className="gw-btn gw-btn-light gw-btn-lg">{c.unwrap}</button>
-            </div>
-            {err ? <p role="alert" style={{ margin: 0, fontSize: 13, lineHeight: 1.4, color: '#FFB27A' }}>{err}</p>
-              : <p style={{ margin: 0, fontSize: 13, color: '#A3AED6' }}>{c.introSeveral}</p>}
-          </form>
+        <div className="gw-hero-inner">
+          <h1 id="gw-home-title" className="gw-hero-h">
+            <span className="gw-hero-top"><GnolandMark color={false} size={40} />{c.heroTop(season)}</span>
+            <span className="gw-hero-main">{c.heroMain}<Spark /></span>
+          </h1>
+          <p className="gw-hero-sub">{data.season ? c.heroSubNumbers(data.season.addresses, data.season.transactions) : c.heroSub}</p>
+
+          <div className="gw-home-actions">
+            <form onSubmit={submit} className="gw-addr-bar" data-invalid={err ? true : undefined}>
+              <label htmlFor="gw-addr" className="gw-sr">{c.walletAddress}</label>
+              <span className="gw-addr-icon"><Icon d={WALLET} size={20} /></span>
+              <input id="gw-addr" value={addr} onChange={(e) => { setAddr(e.target.value); setErr(''); }} placeholder={c.addrPlaceholder}
+                autoComplete="off" spellCheck={false} aria-invalid={!!err} aria-describedby="gw-addr-note" />
+              <button type="submit" className="gw-btn gw-btn-ink">{c.unwrap}</button>
+            </form>
+            <span className="gw-or" aria-hidden="true">{c.or}</span>
+            <button type="button" className="gw-btn gw-btn-dark gw-btn-lg" onClick={connect}>
+              <AdenaIcon size={22} />{c.connectAdena}
+            </button>
+          </div>
+          {err
+            ? <p id="gw-addr-note" role="alert" className="gw-home-note gw-home-err">{err}</p>
+            : <p id="gw-addr-note" className="gw-home-note">{c.introSeveral}</p>}
           {CONFIG.SHOW_SAMPLE_BUTTONS && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: 13, color: '#A3AED6' }}>
+            <p className="gw-home-note gw-home-samples">
               <span>{c.trySample}</span>
               {[[c.sampleActive, CONFIG.SAMPLE_ACTIVE_ADDRESS], [c.sampleEmpty, CONFIG.SAMPLE_EMPTY_ADDRESS]].map(([label, a]) => (
-                <button key={label} type="button" className="gw-btn gw-btn-ghost" onClick={() => { setAddr(a); setErr(''); }}>{label}</button>
+                <button key={label} type="button" className="gw-link-btn" onClick={() => { setAddr(a); setErr(''); }}>{label}</button>
               ))}
-            </div>
+            </p>
           )}
+          <div className="gw-home-live">
+            <SeasonCountdown season={season} final={final} />
+            <LiveTicker onFinal={setFinal} />
+          </div>
         </div>
-        <p className="gw-why" style={{ marginTop: 28 }}>
-          <Link href="/personas" className="gw-ext">{c.meetPersonas}</Link>
-          <Link href="/season" className="gw-ext">{c.seeSeason}</Link>
-        </p>
-        </div>
-        <div className="gw-intro-pick" style={{ animation: RISE(320) }}><PersonaPick /></div>
+      </div>
+
+      <main className="gw-main gw-home">
+        {data.season && <SeasonNumbers season={data.season} />}
+        {data.personas && <CardSet personas={data.personas} />}
+        {data.season && <TopRealms season={data.season} />}
+        {data.personas && <Crowd season={data.season} personas={data.personas} />}
+        {data.signers !== null && <YearbookLine signers={data.signers} />}
+        <HowCard />
+        <Closing onAction={toForm} />
       </main>
       <Footer final={final} />
       {help && (

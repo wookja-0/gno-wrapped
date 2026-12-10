@@ -304,7 +304,7 @@ export const downloadFilename = (d: WrappedData) => CONFIG.DOWNLOAD_FILENAME.rep
  *   Unwrap yours 👇
  *   https://…/s1/s/<id>
  *
- *   #GnoWrapped
+ *   #RealmWrapped
  */
 export function sharePost(d: WrappedData): string {
   const pct = d.percentile || 0;
@@ -541,7 +541,8 @@ export function countdownText(s: Season, left: number): string {
 // ---------- activity calendar ----------
 
 /** Sequential ramp on the dark card: 0 = no activity, 1–4 = more (lighter). OKLab L .29 → .81. */
-export const CAL_COLORS = ['#1E2750', '#1F3F99', '#2C63D6', '#3D8BFF', '#9CC2FF'];
+// level 0 (no txs) to 4 (busiest), as theme colours (globals.css)
+export const CAL_COLORS = ['var(--cal-0)', 'var(--cal-1)', 'var(--cal-2)', 'var(--cal-3)', 'var(--cal-4)'];
 
 /** A day's level 1–4 on a log scale up to the address's busiest day, so one huge day doesn't wash out the rest. */
 export function dayLevel(n: number, max: number): number {
@@ -643,7 +644,7 @@ export interface SeasonData {
   addresses: number; transactions: number; swaps: number; gasGnot: number; realmsDeployed: number; realmsCalled: number;
   dailyTxs: number[]; dailyArrivals: number[];
   busiestDay?: { date: string; txs: number };
-  topRealms: { path: string; addresses: number; calls: number }[];
+  topRealms: { path: string; addresses: number; calls: number; topFunc?: string }[]; // topFunc: the function called most
 }
 
 export interface DayValue { date: string; value: number; future: boolean }
