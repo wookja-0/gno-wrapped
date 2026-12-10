@@ -1,5 +1,5 @@
 /**
- * Copy in English and Korean. English reuses the display rules in wrapped.ts as they are (their tests
+ * Copy in English and Korean here; Japanese, Chinese and Spanish in i18n-ja/zh/es.ts, in the same shapes. English reuses the display rules in wrapped.ts as they are (their tests
  * pin the wording); Korean has its own versions with the same inputs. Components pick one with
  * useCopy() (components/useLocale.ts). Persona names come from the batch in English, so they're
  * translated here by persona id.
@@ -12,14 +12,17 @@ import {
   type AchievementId, type CalendarCell, type Chronotype, type Progress, type DayTx, type MilestoneId, type PersonaRule, type RankMetric, type RealmReport,
   type Season, type VisitSnapshot, type WrappedData,
 } from './wrapped';
+import { es } from './i18n-es';
+import { ja } from './i18n-ja';
+import { zh } from './i18n-zh';
 
-export type Locale = 'en' | 'ko';
-export const LOCALES: Locale[] = ['en', 'ko'];
+export type Locale = 'en' | 'ko' | 'ja' | 'zh' | 'es';
+export const LOCALES: Locale[] = ['en', 'ko', 'ja', 'zh', 'es'];
 /** Each language in itself, for the menu; `LOCALE_SHORT` for the closed menu on a phone. */
-export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', ko: '한국어' };
-export const LOCALE_SHORT: Record<Locale, string> = { en: 'EN', ko: 'KO' };
-/** <html lang>. */
-export const LOCALE_TAGS: Record<Locale, string> = { en: 'en', ko: 'ko' };
+export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', ko: '한국어', ja: '日本語', zh: '中文', es: 'Español' };
+export const LOCALE_SHORT: Record<Locale, string> = { en: 'EN', ko: 'KO', ja: 'JA', zh: 'ZH', es: 'ES' };
+/** <html lang>: Chinese is Simplified. */
+export const LOCALE_TAGS: Record<Locale, string> = { en: 'en', ko: 'ko', ja: 'ja', zh: 'zh-Hans', es: 'es' };
 
 const n = (s: Season) => s.id.replace(/^s/i, '');
 
@@ -732,7 +735,7 @@ const ko: Copy = {
   imagePersona: '나의 시즌 페르소나', imageTopRealm: '가장 많이 호출한 렐름',
 };
 
-export const COPY: Record<Locale, Copy> = { en, ko };
+export const COPY: Record<Locale, Copy> = { en, ko, ja, zh, es };
 
 /** A persona's title and line in the locale (the batch sends English). */
 export const personaIn = (c: Copy, p: { id: string; title: string; line: string } | undefined) =>
