@@ -65,7 +65,7 @@ export function ShareCardOG({ d }: { d: WrappedData }): ReactElement {
         {stats.map((s, i) => (
           <div key={i} style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: 0, minWidth: 0, height: at.statH, padding: '22px 20px', borderRadius: 24, ...(i === 0 ? { backgroundImage: COLOR_CARD, color: '#FFFFFF' } : { background: '#FFFFFF', border: `2px solid ${LINE}` }) }}>
             <div style={{ display: 'flex', fontSize: ogValueSize(s.value) - 24, lineHeight: 1, fontWeight: 800, letterSpacing: '-0.04em', whiteSpace: 'nowrap', color: i === 0 ? '#FFFFFF' : i === 1 ? VIOLET : '#0E93D3' }}>{s.value}</div>
-            <div style={{ display: 'flex', marginTop: 'auto', fontSize: 22, lineHeight: 1.1, fontWeight: 600, color: i === 0 ? '#FFFFFF' : INK_2, whiteSpace: 'nowrap' }}>{s.label}</div>
+            <div style={{ display: 'flex', marginTop: 'auto', fontSize: 21, lineHeight: 1.15, fontWeight: 600, color: i === 0 ? '#FFFFFF' : INK_2 }}>{s.label}</div>
           </div>
         ))}
       </div>

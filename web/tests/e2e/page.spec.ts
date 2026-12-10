@@ -978,6 +978,24 @@ test.describe('yearbook', () => {
     expect(tx.messages[0].value.args).toEqual(['s1', 'realm-hopper', 'century,streak', '7', '5052', CLAIM.proof, 'hello, season one']);
   });
 
+  test('Adena never answers after the switch to Onyx: the chain shows the signature and the card follows', async ({ page }) => {
+    // no signature on chain until the transaction is out; then the chain has it
+    let sent = false;
+    await page.exposeFunction('txSent', () => { sent = true; });
+    await page.route('**/api/claim/**', (r) => r.fulfill({ json: { claim: CLAIM, signed: sent ? 'realm-hopper' : null } }));
+    await page.addInitScript((a) => {
+      const w = window as unknown as { adena: object; txSent: () => void };
+      w.adena = {
+        AddEstablish: async () => ({ status: 'success', type: 'CONNECTION_SUCCESS' }),
+        GetAccount: async () => ({ status: 'success', type: 'GET_ACCOUNT', data: { address: a } }),
+        DoContract: () => { w.txSent(); return new Promise(() => {}); }, // approved in the extension, never answered
+      };
+    }, ADDR);
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
+    await expect(card(page)).toContainText('Signed on chain as Realm Hopper.', { timeout: 15_000 });
+  });
+
   test('already signed: shows it, with no form', async ({ page }) => {
     await yearbook(page, { claim: CLAIM, signed: 'realm-hopper' });
     await open(page, `/s1/${ADDR}?fixture=full`);
