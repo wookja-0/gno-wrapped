@@ -17,7 +17,8 @@ interface AdenaProvider {
 }
 
 // Every 4s for up to 3 minutes, the persona the address has signed with, read off the chain through
-// the claim route; never settles otherwise (so it only wins a race when the signature is there).
+// the claim route; never settles otherwise (so it only wins a race when the signature is there). An
+// answer saying the chain is down tells nothing either way, so it keeps asking.
 function signedOnChain(season: string, address: string, stop: { done: boolean }): Promise<string> {
   return new Promise((resolve) => {
     const until = Date.now() + 180_000;
@@ -26,7 +27,7 @@ function signedOnChain(season: string, address: string, stop: { done: boolean })
       try {
         const r = await fetch(`/api/claim/${season}/${address}`, { cache: 'no-store' });
         const s = r.ok ? ((await r.json()) as YearbookStatus) : null;
-        if (s?.signed && !stop.done) return resolve(s.signed);
+        if (s?.signed && s.chain !== 'down' && !stop.done) return resolve(s.signed);
       } catch {
         // try again
       }
@@ -39,7 +40,8 @@ function signedOnChain(season: string, address: string, stop: { done: boolean })
 /**
  * The owner's "sign the yearbook" card: with Adena, the recap's address records its persona and
  * achievements in the yearbook realm, proven by the batch's claim snapshot. Hidden while the
- * snapshot hasn't got the address (and it hasn't signed), or when the status can't be read.
+ * snapshot hasn't got the address (and it hasn't signed), or when the status can't be read. When the
+ * chain doesn't answer, it says so and holds the Sign button, asking again every 30s until it does.
  */
 export function YearbookCard({ season, address, titleOf }: { season: string; address: string; titleOf: (persona: string) => string }) {
   const c = useCopy();
@@ -58,13 +60,25 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
     return () => { live = false; };
   }, [season, address]);
 
+  const down = status?.chain === 'down';
+  useEffect(() => {
+    if (!down) return;
+    let live = true;
+    const t = setInterval(() => {
+      fetch(`/api/claim/${season}/${address}`, { cache: 'no-store' })
+        .then((r) => (r.ok ? (r.json() as Promise<YearbookStatus>) : null))
+        .then((s) => { if (live && s && s.chain !== 'down') setStatus(s); }, () => {});
+    }, 30_000);
+    return () => { live = false; clearInterval(t); };
+  }, [down, season, address]);
+
   const claim = status?.claim;
   if (!status || (!claim && !status.signed)) return null;
   const tooLong = messageLength(message) > MESSAGE_MAX;
 
   const sign = async (e: FormEvent) => {
     e.preventDefault();
-    if (!claim || busy || tooLong) return;
+    if (!claim || busy || tooLong || down) return;
     setErr('');
     const adena = (window as unknown as { adena?: AdenaProvider }).adena;
     const env = walletEnv(navigator.userAgent, (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile);
@@ -95,9 +109,9 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
       if ('p' in first) return setStatus({ ...status, signed: first.p });
       const out = signOutcome(first.r);
       if (out === 'signed') setStatus({ ...status, signed: claim.persona });
-      else setErr({ rejected: c.ybErrCancel, locked: c.ybErrLocked, 'not-on-chain': c.ybErrNotOnChain, 'no-funds': c.ybErrFunds, failed: c.ybErrFailed }[out]);
-    } catch {
-      setErr(c.ybErrFailed);
+      else setErr({ rejected: c.ybErrCancel, locked: c.ybErrLocked, 'not-on-chain': c.ybErrNotOnChain, 'no-funds': c.ybErrFunds, 'chain-down': c.ybErrChainDown, failed: c.ybErrFailed }[out]);
+    } catch (e) {
+      setErr(signOutcome({ message: e instanceof Error ? e.message : String(e) }) === 'chain-down' ? c.ybErrChainDown : c.ybErrFailed);
     } finally {
       setBusy(false);
     }
@@ -115,12 +129,13 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
       ) : claim && (
         <>
           <p className="gw-hint" style={{ fontSize: 15, marginTop: 10 }}>{c.ybLede(titleOf(claim.persona))}</p>
+          {down && <p role="status" className="gw-hint" style={{ color: 'var(--warn)', marginTop: 10 }}>{c.ybChainDown}</p>}
           <form onSubmit={sign} className="gw-compare-form">
             <label htmlFor={id} className="gw-compare-label">{c.ybMessage}</label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <input id={id} className="gw-input" style={{ flex: '1 1 240px' }} value={message} placeholder={c.ybPlaceholder} autoComplete="off"
                 aria-invalid={tooLong} onChange={(e) => { setMessage(e.target.value); setErr(''); }} />
-              <button type="submit" className="gw-btn gw-btn-primary" disabled={busy || tooLong}>
+              <button type="submit" className="gw-btn gw-btn-primary" disabled={busy || tooLong || down}>
                 <AdenaIcon size={20} /> {busy ? c.ybSigning : c.ybSign}
               </button>
             </div>

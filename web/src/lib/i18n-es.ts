@@ -258,6 +258,8 @@ export const es: Copy = {
   ybErrNotOnChain: 'Los datos de esta temporada todavía no están on-chain. Inténtalo más tarde.',
   ybErrFunds: 'No tienes suficientes GNOT de prueba para la comisión. Consigue algunos en el faucet e inténtalo de nuevo.',
   ybErrFailed: 'La firma no se completó. Inténtalo de nuevo.',
+  ybErrChainDown: 'La testnet no responde. Inténtalo de nuevo en unos minutos.',
+  ybChainDown: 'La testnet de gno.land no responde ahora mismo, así que la firma está en pausa. Esta tarjeta lo vuelve a comprobar sola.',
   errWalletDup: 'Esa billetera ya está aquí.', errWalletsMax: (max) => `Hasta ${max} billeteras a la vez.`,
   introSeveral: '¿Varias billeteras? Pega sus direcciones separadas por comas.',
   introPickCta: 'Descubre tu perfil',

@@ -206,6 +206,8 @@ export const ja: Copy = {
   ybErrNotOnChain: '今シーズンのデータはまだチェーンに載っていません。しばらくしてからもう一度お試しください。',
   ybErrFunds: '手数料に必要なテスト用GNOTが足りません。faucetで入手してから、もう一度お試しください。',
   ybErrFailed: '署名が完了しませんでした。もう一度お試しください。',
+  ybErrChainDown: 'テストネットが応答していません。数分後にもう一度お試しください。',
+  ybChainDown: 'gno.landテストネットが今応答していないため、署名を一時停止しています。このカードが自動で再確認します。',
   errWalletDup: 'そのウォレットはすでに追加されています。', errWalletsMax: (max) => `一度に追加できるのは最大${max}個までです。`,
   introSeveral: 'ウォレットが複数あるなら、アドレスをカンマで区切って貼り付けてください。',
   introPickCta: '自分のペルソナを見つける',
