@@ -108,13 +108,23 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
   const stats = summaryStats(data, c);
   // each headline number's own data, drawn small under it
   const txWeeks = (data.calendar?.daily ?? []).reduce<number[]>((w, n, k) => { w[Math.floor(k / 7)] = (w[Math.floor(k / 7)] ?? 0) + n; return w; }, []);
+  // under the number, on every card: a line of context, from copy each language already has
+  const statNote = (icon: MetricId) => {
+    const t = icon === 'transactions' ? (data.calendar ? `${c.statActiveDays} ${fmt(data.calendar.activeDays)}` : null)
+      : icon === 'rank' ? (c.personaRankText(data) ?? (data.persona && ['first-steps', 'validator'].includes(data.persona.id) ? c.noRanking(data.persona.id) : null))
+      : icon === 'arrival' ? (c.arrivalText(data) ?? (data.firstTx ? c.arrivedOn(data.firstTx.date, shared) : null))
+      : icon === 'swaps' ? (weekly.some(Boolean) && season ? `${c.busiestWeek}${c.week(busiestIdx, season.start)} · ${c.swapsShort(weekly[busiestIdx] ?? 0)}` : null)
+      : icon === 'gas' ? c.statGasPer(gasPerTx(data.gasFeeGnot, data.txCount))
+      : icon === 'realms' && data.deployedRealms?.length ? realmShortName(data.deployedRealms[0])
+      : null;
+    return t ? <p className={`gw-stat-note${icon === 'realms' ? ' gw-mono' : ''}`}>{t}</p> : null;
+  };
+  // beside the number: its own data, small
   const statViz = (icon: MetricId) => {
     if (icon === 'transactions' && txWeeks.some(Boolean)) return <MiniBars values={txWeeks} />;
     if (icon === 'rank') return <MiniTrack at={(data.percentile || 0) / 100} />;
     if (icon === 'arrival' && data.firstTx && season) return <MiniTrack at={data.firstTx.mainnetDay / seasonDays(season)} />;
     if (icon === 'swaps' && data.swaps?.weekly?.some(Boolean)) return <MiniBars values={data.swaps.weekly} />;
-    if (icon === 'gas') return <p className="gw-stat-note">{c.statGasPer(gasPerTx(data.gasFeeGnot, data.txCount))}</p>;
-    if (icon === 'realms' && data.deployedRealms?.length) return <p className="gw-stat-note gw-mono">{realmShortName(data.deployedRealms[0])}</p>;
     return null;
   };
   const steps = timeline(data, (id) => c.milestone(id), c.firstTransaction);
@@ -208,10 +218,12 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
         <section className="gw-stats" aria-label={c.glance} data-n={stats.length} style={{ ['--cols' as string]: stats.length <= 4 ? stats.length : 3 }}>
           {stats.map((s, i) => (
             <Reveal key={s.label} className="gw-stat" delay={i * 70}>
-              <MetricIcon id={s.icon} />
-              <div className={`gw-stat-value ${s.value.length > 9 ? 'gw-stat-long' : ''}`}>{s.value}</div>
-              {statViz(s.icon)}
-              <div className="gw-stat-label">{s.label}</div>
+              <div className="gw-stat-head"><MetricIcon id={s.icon} size={32} /><div className="gw-stat-label">{s.label}</div></div>
+              <div className="gw-stat-body">
+                <div className={`gw-stat-value ${s.value.length > 9 ? 'gw-stat-long' : ''}`}>{s.value}</div>
+                {statViz(s.icon)}
+              </div>
+              {statNote(s.icon)}
             </Reveal>
           ))}
         </section>

@@ -413,7 +413,7 @@ test.describe('achievements and timeline', () => {
     await expect(ach.locator('.gw-ach-locked').first()).toContainText('Voted on or proposed'); // a locked one shows its rule
     await expect(ach).toContainText('9 days in a row on gno.land.');
     await expect(ach).toContainText('One of the first 10 to call 2 popular realms, including gno.land/r/gnoswap/router.');
-    await expect(page.getByText('#312 of 5,029 to arrive on mainnet')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Arrival' }).getByText('#312 of 5,029 to arrive on mainnet')).toBeVisible();
     await expect(page.getByRole('list', { name: 'Season timeline' }).locator('li')).toHaveCount(4);
   });
 
