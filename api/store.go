@@ -44,6 +44,15 @@ func (s *store) shared(season, id string) (json.RawMessage, error) {
 	return sh[id], nil
 }
 
+// claim returns the address's entry in the season's claim snapshot, or nil.
+func (s *store) claim(season, address string) (json.RawMessage, error) {
+	sh, err := s.load(filepath.Join(season, "claim", address[2:4]+".json"))
+	if err != nil || sh == nil {
+		return nil, err
+	}
+	return sh[address], nil
+}
+
 // day returns the address's txs on one day (YYYY-MM-DD), or nil when there are none.
 func (s *store) day(season, address, date string) (json.RawMessage, error) {
 	sh, err := s.load(filepath.Join(season, "days", address[2:4]+".json"))

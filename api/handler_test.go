@@ -32,6 +32,10 @@ func setup(t *testing.T) (string, http.Handler) {
 	if err := os.MkdirAll(filepath.Join(dir, "s1/days"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.MkdirAll(filepath.Join(dir, "s1/claim"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write(t, dir, "s1/claim/wr.json", `{"`+addr+`":{"season":"s1","persona":"builder","index":0,"total":1,"proof":""}}`)
 	write(t, dir, "s1/days/wr.json", `{"`+addr+`":{"2026-10-14":[{"hash":"h1","time":"09:05","kind":"send"}]}}`)
 	return dir, newHandler(newStore(dir))
 }
@@ -74,6 +78,11 @@ func TestRecap(t *testing.T) {
 		{"/v1/s1/" + addr + "/days/2026-10-15", 404, "no transactions"},
 		{"/v1/s1/g1wrappedemptyqqqqqqqqqqqqqqqqqqqqqqqqqq/days/2026-10-14", 404, "no transactions"},
 		{"/v1/s1/" + addr + "/days/oct-14", 400, "invalid"},
+		{"/v1/s1/claim/" + addr, 200, `"persona":"builder"`},
+		{"/v1/s1/claim/G1" + strings.ToUpper(addr[2:]), 200, `"persona":"builder"`},
+		{"/v1/s1/claim/g1wrappedemptyqqqqqqqqqqqqqqqqqqqqqqqqqq", 404, "no claim"},
+		{"/v1/s1/claim/not-an-address", 400, "invalid"},
+		{"/v1/s2/claim/" + addr, 404, "no claim"},
 		{"/v1/s9", 404, "no data"},
 		{"/healthz", 200, "ok"},
 	}

@@ -5,6 +5,7 @@
 //	wrapped verify  check the raw cache against the chain's tx counts, re-fetch what doesn't match
 //	wrapped build   aggregate the raw cache into per-address JSON (no network)
 //	wrapped stats   print distributions from the raw cache (no network)
+//	wrapped claim   snapshot the built recaps into the yearbook realm's Merkle tree (out/<season>/claim)
 //	wrapped all     fetch, then build
 package main
 
@@ -52,6 +53,8 @@ func main() {
 		err = locked(func() error { return build(c) })
 	case "stats":
 		err = stats(c)
+	case "claim":
+		err = claim(c)
 	case "all":
 		err = locked(func() error {
 			if err := fetch(ctx, c); err != nil {
@@ -60,7 +63,7 @@ func main() {
 			return build(c)
 		})
 	default:
-		err = fmt.Errorf("unknown command %q (live | fetch | verify | build | stats | all)", cmd)
+		err = fmt.Errorf("unknown command %q (live | fetch | verify | build | stats | claim | all)", cmd)
 	}
 	if err != nil {
 		log.Fatal(err)
