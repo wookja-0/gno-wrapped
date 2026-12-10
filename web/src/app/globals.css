@@ -634,7 +634,7 @@ html:has(.gw-cardpop[open]) { overflow: hidden; }
   .gw-span-5, .gw-span-6, .gw-span-7, .gw-span-12 { grid-column: span 12; }
   .gw-realms, .gw-share, .gw-persona-list, .gw-clock { grid-template-columns: 1fr; }
   .gw-card { padding: 22px; }
-  .gw-share { padding: 10px; }
+  .gw-share { grid-template-columns: minmax(0, 1fr); padding: 10px; } /* one column that may shrink below its widest child */
   .gw-share-text { padding: 8px 14px 18px; }
   .gw-share-stage { min-height: 0; padding: 36px 16px; }
   .gw-again { padding: 22px; }

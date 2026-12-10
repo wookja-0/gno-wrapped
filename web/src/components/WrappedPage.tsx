@@ -28,7 +28,7 @@ import { WalletForm } from './WalletForm';
 import { YearbookCard } from './YearbookCard';
 import { AchievementIcon, MetricIcon, PersonaMedal } from './PersonaIcon';
 import { useCopy } from './useLocale';
-import { useHydrated, useNarrow } from './useReducedMotion';
+import { useHydrated } from './useReducedMotion';
 import { CONFIG } from '@/lib/config';
 import { track } from '@/lib/track';
 import { Card, CountUp, DataErrorBanner, EXT, ExtLink, Footer, Icon, Nav, PathText, Reveal, SlashWrap, Backdrop, Pill } from './web';
@@ -36,6 +36,9 @@ import { Card, CountUp, DataErrorBanner, EXT, ExtLink, Footer, Icon, Nav, PathTe
 const ORANGE = 'var(--c-coral)';
 const noop = () => () => {};
 const LINK = ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'];
+
+// the share card: one width for every screen, so the server's render already fits a phone
+const SHARE_CARD_W = 280;
 
 /**
  * Season recap as a scrolling web page. Sections follow the handoff's hide rules (slideIds).
@@ -45,7 +48,6 @@ const LINK = ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0
  */
 export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc: string; shares?: SeasonShares }) {
   const hydrated = useHydrated();
-  const narrow = useNarrow();
   const c = useCopy();
   const [toast, setToast] = useState('');
   const [newAch, setNewAch] = useState<string[]>([]); // earned since the last visit (SinceLastVisit)
@@ -497,7 +499,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
         {/* share (owner) / get your own (shared view), each around the season's trading card */}
         {shared ? (
           <Reveal as="section" id="share" className="gw-share" label={c.getYourOwn}>
-            {season && <div className="gw-share-stage" style={{ ['--pc-hi' as string]: pc.hi, ['--pc-mid' as string]: pc.mid, ['--pc-deep' as string]: pc.deep }}><LiveCard vm={cardVm(data, c, shares)} label={c.sharedCardOpen} title={c.sharedCardTitle} width={narrow ? 280 : 360} /></div>}
+            {season && <div className="gw-share-stage" style={{ ['--pc-hi' as string]: pc.hi, ['--pc-mid' as string]: pc.mid, ['--pc-deep' as string]: pc.deep }}><LiveCard vm={cardVm(data, c, shares)} label={c.sharedCardOpen} title={c.sharedCardTitle} width={SHARE_CARD_W} /></div>}
             <div className="gw-share-text">
               <h2 className="gw-h2">{c.getYourOwn}</h2>
               <p className="gw-lede">{season ? c.sharedLede(season) : ''}</p>
@@ -514,7 +516,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
           </Reveal>
         ) : (
           <Reveal as="section" id="share" className="gw-share" label={c.shareTitle}>
-            {season && <div className="gw-share-stage" style={{ ['--pc-hi' as string]: pc.hi, ['--pc-mid' as string]: pc.mid, ['--pc-deep' as string]: pc.deep }}><LiveCard vm={cardVm(data, c, shares)} label={c.cardOpen} title={c.cardTitle} width={narrow ? 280 : 360} /></div>}
+            {season && <div className="gw-share-stage" style={{ ['--pc-hi' as string]: pc.hi, ['--pc-mid' as string]: pc.mid, ['--pc-deep' as string]: pc.deep }}><LiveCard vm={cardVm(data, c, shares)} label={c.cardOpen} title={c.cardTitle} width={SHARE_CARD_W} /></div>}
             <div className="gw-share-text">
               <h2 className="gw-h2">{c.shareTitle}</h2>
               <p className="gw-lede">{persona.title} · {c.transactions(data.txCount)}</p>
@@ -546,7 +548,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                 // what X and Discord show for the link
                 <figure className="gw-og-row">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="gw-og-preview" src={ogSrc} width={1200} height={630} alt={c.shareCardAlt(persona.title, data.txCount)} />
+                  <img className="gw-og-preview" src={ogSrc} width={1200} height={630} decoding="async" alt={c.shareCardAlt(persona.title, data.txCount)} />
                   <figcaption className="gw-hint">{c.linkPreview}</figcaption>
                 </figure>
               )}
