@@ -403,8 +403,8 @@ body { color: var(--ink); font-family: var(--font); -webkit-font-smoothing: anti
 .gw-flip-hint { margin-top: 10px; text-align: center; font-size: 12px; }
 .gw-hero-badge .gw-flip-hint { margin-top: 48px; } /* just past the outer ring (gw-medal-rings, 38px out) */
 /* the front hides at the turn's midpoint: its tilting layers don't all honour backface-visibility */
-.gw-flip-front { transition: visibility 0s linear 325ms; }
-.gw-flip-inner[data-flipped] .gw-flip-front { visibility: hidden; }
+.gw-flip-front { transition: visibility 0s; } /* turning back: shown at once (its backface hides it until it faces you) */
+.gw-flip-inner[data-flipped] .gw-flip-front { visibility: hidden; transition-delay: 85ms; } /* turning over: hidden as the turn passes 90°, 85ms into the 650ms ease-out */
 /* the badge's back: a small card's back in the persona's colours, where this address ranks */
 .gw-badge-back { flex: none; box-sizing: border-box; width: 264px; padding: 18px 20px 16px; border-radius: 28px; display: flex; flex-direction: column; gap: 14px; text-align: left; color: var(--ink-2);
   background: linear-gradient(180deg, color-mix(in srgb, var(--ph) 45%, var(--surface)) 0, var(--surface) 92px); border: 1px solid color-mix(in srgb, var(--pm) 40%, var(--line)); box-shadow: var(--shadow-lg); }
