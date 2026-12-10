@@ -960,6 +960,31 @@ async function yearbook(page: Page, status: object, account = ADDR, tx: object =
   }, [account, tx] as const);
 }
 
+test.describe('demo yearbook', () => {
+  test('anyone can sign the demo season from the no-activity screen, and sees the entry', async ({ page }) => {
+    let sent = false;
+    await page.exposeFunction('txSent', () => { sent = true; });
+    await page.route('**/api/yearbook/demo/**', (r) => r.fulfill({ json: { signed: sent ? 'visitor' : null } }));
+    await page.addInitScript(() => {
+      const w = window as unknown as { adena: object; adenaTx?: object; txSent: () => void };
+      w.adena = {
+        AddEstablish: async () => ({ status: 'success', type: 'CONNECTION_SUCCESS' }),
+        GetAccount: async () => ({ status: 'success', type: 'GET_ACCOUNT', data: { address: 'g1visitorqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq' } }),
+        DoContract: async (req: object) => { w.adenaTx = req; w.txSent(); return { status: 'success', type: 'TRANSACTION_SUCCESS', data: { hash: 'h', height: '1' } }; },
+      };
+    });
+    await page.goto(`/s1/${UNKNOWN}`);
+    const demo = page.getByRole('region', { name: 'Try signing the yearbook' });
+    await demo.getByLabel('Your line (optional)').fill('hello from a judge');
+    await demo.getByRole('button', { name: 'Sign the demo with Adena' }).click();
+    await expect(demo).toContainText('Signed the demo yearbook.');
+    await expect(demo.getByRole('link', { name: 'See it on gnoweb' })).toHaveAttribute('href', /\/wrapped:demo\/g1visitorq+$/);
+    const tx = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; args: string[] } }[]; networkInfo: { chainId: string } } }).adenaTx);
+    expect(tx.networkInfo.chainId).toBe('onyx-1');
+    expect(tx.messages[0].value).toMatchObject({ func: 'SignDemo', args: ['hello from a judge'] });
+  });
+});
+
 test.describe('yearbook', () => {
   const card = (page: Page) => page.getByRole('region', { name: 'Sign the Season 1 yearbook' });
 

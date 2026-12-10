@@ -40,6 +40,14 @@ export function signMsg(caller: string, c: Claim, message: string) {
   };
 }
 
+/** The realm's demo season: anyone can sign it, as a Visitor, with no recap behind it. */
+export const DEMO_SEASON = 'demo';
+
+/** The DoContract message for SignDemo(message), from `caller`. */
+export function signDemoMsg(caller: string, message: string) {
+  return { type: '/vm.m_call', value: { caller, send: '', pkg_path: CONFIG.YEARBOOK.REALM_PATH, func: 'SignDemo', args: [message] } };
+}
+
 /** An Adena DoContract answer: `{ code, status, type, message, data }`; on a chain error, data has its log. */
 export interface AdenaTxResponse { status?: string; type?: string; message?: string; data?: unknown }
 export type SignOutcome = 'signed' | 'rejected' | 'locked' | 'not-on-chain' | 'no-funds' | 'failed';

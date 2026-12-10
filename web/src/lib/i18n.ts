@@ -65,6 +65,8 @@ const en = {
     ? ['Nobody has signed the Season 1 yearbook yet. Yours could be the first line.', '', '']
     : ['The Season 1 yearbook has been signed ', fmt(x), x === 1 ? ' time, checked on chain.' : ' times, each checked on chain.'],
   ybOpenRealm: 'See the yearbook on gnoweb',
+  demoTitle: 'Try signing the yearbook', demoSign: 'Sign the demo with Adena', demoSigned: 'Signed the demo yearbook.',
+  demoLede: 'No Season 1 activity? The yearbook has an open demo season: sign it with any Adena address and watch the same realm put your line on chain.',
   howTitle: 'Your season, then your signature',
   howText: 'Open your recap from real mainnet activity, share it without your address, and sign the yearbook. The chain checks your persona before it takes your line.',
   closeTitle: 'A season is made by the people who showed up.',
@@ -437,6 +439,8 @@ const ko: Copy = {
     ? ['아직 시즌 1 졸업앨범에 서명한 사람이 없어요. 첫 줄의 주인공이 되어 보세요.', '', '']
     : ['시즌 1 졸업앨범에 ', `${fmt(x)}명`, '이 서명했어요. 모두 체인이 확인한 서명이에요.'],
   ybOpenRealm: 'gnoweb에서 졸업앨범 보기',
+  demoTitle: '졸업앨범 서명 체험하기', demoSign: 'Adena로 데모 서명', demoSigned: '데모 졸업앨범에 서명했어요.',
+  demoLede: '시즌 1 활동이 없어도 괜찮아요. 누구나 서명할 수 있는 데모 시즌에 아무 Adena 주소로 서명하고, 같은 realm이 내 한 줄을 체인에 남기는 걸 확인해 보세요.',
   howTitle: '내 시즌, 그리고 내 서명',
   howText: '실제 메인넷 기록으로 리캡을 열고, 주소 없이 공유하고, 졸업앨범에 서명하세요. 체인이 페르소나를 확인한 뒤에 한 줄을 받아요.',
   closeTitle: '시즌은 함께한 사람들이 만들어요.',

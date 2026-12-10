@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { gnoscanAccount, shortAddress } from '@/lib/wrapped';
+import { DemoSign } from './DemoSign';
 import { MetricIcon } from './PersonaIcon';
 import { useCopy } from './useLocale';
 import { Footer, Nav, Backdrop } from './web';
@@ -63,6 +64,7 @@ export function EmptyState({ address, dataAsOf, final, seasonLabel }: { address:
           <button type="button" className="gw-btn gw-btn-lg" onClick={() => router.push('/')}>{c.tryAnother}</button>
           <MetricIcon id="arrival" size={64} />
         </div>
+        <div className="gw-empty-demo"><DemoSign /></div>
       </main>
       <Footer dataAsOf={dataAsOf} final={final} />
     </div>
