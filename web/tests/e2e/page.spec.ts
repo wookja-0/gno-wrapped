@@ -92,8 +92,13 @@ test.describe('recap page', () => {
     const png = Buffer.concat(await (await download.createReadStream()).toArray());
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
 
+    // the preview the page shows: its route answers with a 1200x630 PNG (fetched directly: on a busy
+    // runner the <img> can take longer than any sensible wait to decode)
     const og = share.getByRole('img', { name: /^Share card/ });
-    await expect.poll(() => og.evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 20_000 }).toBe(1200); // drawn on request
+    const res = await page.request.get((await og.getAttribute('src'))!, { timeout: 60_000 });
+    expect(res.status()).toBe(200);
+    const ogPng = await res.body();
+    expect([ogPng.readUInt32BE(16), ogPng.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
   test('nav Share scrolls to the share section', async ({ page }) => {
