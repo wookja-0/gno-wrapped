@@ -1,7 +1,7 @@
 import { CONFIG } from './config';
 
 /**
- * The season yearbook (gno/r/wrapped): a recap's owner signs it with Adena, proving the persona and
+ * The season yearbook (gno/r/wrapped/v3): a recap's owner signs it with Adena, proving the persona and
  * achievements from the batch's claim snapshot. The realm checks the proof against the root the
  * admin posted, so the signature means the chain agrees with the recap.
  */
@@ -13,6 +13,7 @@ export interface Claim {
   dataAsOf: string;
   persona: string;
   achievements: string; // sorted ids, comma-joined
+  stats: string; // the card's numbers: transactions, active days, arrival day, top percent
   index: number;
   total: number;
   proof: string;
@@ -36,7 +37,7 @@ export function signMsg(caller: string, c: Claim, message: string) {
       send: '',
       pkg_path: CONFIG.YEARBOOK.REALM_PATH,
       func: 'Sign',
-      args: [c.season, c.persona, c.achievements, String(c.index), String(c.total), c.proof, message],
+      args: [c.season, c.persona, c.achievements, c.stats, String(c.index), String(c.total), c.proof, message],
     },
   };
 }
@@ -75,6 +76,9 @@ export function signOutcome(r: AdenaTxResponse | null | undefined): SignOutcome 
 export function yearbookUrl(season: string, address: string): string {
   return `${CONFIG.YEARBOOK.GNOWEB_URL}/${CONFIG.YEARBOOK.REALM_PATH.replace(/^gno\.land\//, '')}:${season}/${address}`;
 }
+
+/** gnoweb's page for the lounge, where an address that signed takes its seat. */
+export const loungeUrl = () => `${CONFIG.YEARBOOK.GNOWEB_URL}/${CONFIG.YEARBOOK.LOUNGE_PATH.replace(/^gno\.land\//, '')}`;
 
 /** The string in a vm/qeval answer such as `("visitor" string)`; "" for anything else. */
 export function qevalString(s: string): string {

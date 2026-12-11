@@ -198,6 +198,7 @@ body { color: var(--ink); font-family: var(--font); -webkit-font-smoothing: anti
 
 /* ---------- outbound links ---------- */
 .gw-ext { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: var(--link); font-size: 15px; font-weight: 600; text-decoration: none; }
+.gw-yb-links { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .gw-ext:hover { color: var(--link-hover); text-decoration: underline; text-underline-offset: 3px; }
 .gw-ext-icon { margin: 0; padding: 6px; border-radius: 8px; color: var(--link); flex: none; }
 .gw-ext-icon:hover { background: var(--accent-soft); }

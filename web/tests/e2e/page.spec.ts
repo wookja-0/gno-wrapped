@@ -945,7 +945,7 @@ test.describe('Connect Adena', () => {
 // for the extension, recording the transaction it was asked to sign.
 const CLAIM = {
   season: 's1', root: 'ab'.repeat(32), dataAsOf: '2026-10-19', persona: 'realm-hopper',
-  achievements: 'century,streak', index: 7, total: 5052, proof: 'cd'.repeat(64),
+  achievements: 'century,streak', stats: '77,12,9,100', index: 7, total: 5052, proof: 'cd'.repeat(64),
 };
 
 async function yearbook(page: Page, status: object, account = ADDR, tx: object = { status: 'success', type: 'TRANSACTION_SUCCESS', data: { hash: 'h', height: '1' } }) {
@@ -978,7 +978,7 @@ test.describe('demo yearbook', () => {
     await demo.getByLabel('Your line (optional)').fill('hello from the tavern');
     await demo.getByRole('button', { name: 'Sign the demo with Adena' }).click();
     await expect(demo).toContainText('Signed the demo yearbook.');
-    await expect(demo.getByRole('link', { name: 'See it on gnoweb' })).toHaveAttribute('href', /\/wrapped\/v2:demo\/g1visitorq+$/);
+    await expect(demo.getByRole('link', { name: 'See your card on chain' })).toHaveAttribute('href', /\/wrapped\/v3:demo\/g1visitorq+$/);
     const tx = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; args: string[] } }[]; networkInfo: { chainId: string } } }).adenaTx);
     expect(tx.networkInfo.chainId).toBe('onyx-1');
     expect(tx.messages[0].value).toMatchObject({ func: 'SignDemo', args: ['hello from the tavern'] });
@@ -996,11 +996,11 @@ test.describe('yearbook', () => {
     await card(page).getByLabel('Your line (optional)').fill('hello, season one');
     await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
     await expect(card(page)).toContainText('Signed on chain as Realm Hopper.');
-    await expect(card(page).getByRole('link', { name: 'See it on gnoweb' })).toHaveAttribute('href', new RegExp(`/wrapped/v2:s1/${ADDR}$`));
+    await expect(card(page).getByRole('link', { name: 'See your card on chain' })).toHaveAttribute('href', new RegExp(`/wrapped/v3:s1/${ADDR}$`));
     const tx = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; caller: string; args: string[] } }[]; networkInfo: { chainId: string } } }).adenaTx);
     expect(tx.networkInfo.chainId).toBe('onyx-1');
     expect(tx.messages[0].value).toMatchObject({ func: 'Sign', caller: ADDR });
-    expect(tx.messages[0].value.args).toEqual(['s1', 'realm-hopper', 'century,streak', '7', '5052', CLAIM.proof, 'hello, season one']);
+    expect(tx.messages[0].value.args).toEqual(['s1', 'realm-hopper', 'century,streak', '77,12,9,100', '7', '5052', CLAIM.proof, 'hello, season one']);
   });
 
   test('Adena never answers after the switch to Onyx: the chain shows the signature and the card follows', async ({ page }) => {

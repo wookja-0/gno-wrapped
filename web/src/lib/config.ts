@@ -32,9 +32,11 @@ export const CONFIG = {
   YEARBOOK: {
     CHAIN_ID: process.env.NEXT_PUBLIC_YEARBOOK_CHAIN_ID ?? 'onyx-1',
     RPC_URL: process.env.NEXT_PUBLIC_YEARBOOK_RPC_URL ?? 'https://rpc.onyx.testnets.gno.land:443',
-    REALM_PATH: process.env.NEXT_PUBLIC_YEARBOOK_REALM_PATH ?? 'gno.land/r/nym-realmwrapped001/wrapped/v2',
-    // gnoweb serving the realm's pages (<GNOWEB_URL>/r/…/wrapped/v2:<season>/<address>)
+    REALM_PATH: process.env.NEXT_PUBLIC_YEARBOOK_REALM_PATH ?? 'gno.land/r/nym-realmwrapped001/wrapped/v3',
+    // gnoweb serving the realm's pages (<GNOWEB_URL>/r/…/wrapped/v3:<season>/<address>)
     GNOWEB_URL: process.env.NEXT_PUBLIC_YEARBOOK_GNOWEB_URL ?? 'https://onyx.testnets.gno.land',
+    // the lounge (gno/r/lounge), where signers take their seats
+    LOUNGE_PATH: process.env.NEXT_PUBLIC_YEARBOOK_LOUNGE_PATH ?? 'gno.land/r/nym-realmwrapped001/lounge',
     FAUCET_URL: 'https://faucet.gno.land',
   },
   // BuilderSlide shows at most this many cards, then "+N more" (real max is 300+ realms).

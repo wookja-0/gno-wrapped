@@ -181,7 +181,7 @@ export const zh: Copy = {
   ybPublic: '你的签名和留言将永久公开。',
   ybTestnet: '签名在 gno.land 测试网（Onyx）上进行：手续费用测试 GNOT 支付。', ybFaucet: '领取测试 GNOT',
   ybCost: '约 0.5 测试 GNOT：手续费约 0.01，另有约 0.49 的存储押金，在签名留在链上期间锁定。',
-  ybSigned: (persona) => `已以“${persona}”的身份在链上签名。`, ybView: '在 gnoweb 查看',
+  ybSigned: (persona) => `已以“${persona}”的身份在链上签名。`, ybView: '查看链上的我的卡片', ybLounge: '到休息室入座', ybLoungeBar: '去休息室吧台坐坐',
   ybErrAccount: (a) => `Adena 当前是 ${a}。请在 Adena 中切换到这份回顾的地址后再签名。`,
   ybErrCancel: '签名已取消。', ybErrLocked: 'Adena 已锁定。请解锁后重试。',
   ybErrNotOnChain: '本赛季的数据还没有上链，请稍后再试。',

@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { CONFIG } from '@/lib/config';
 import { adenaOutcome, shortAddress, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
-import { MESSAGE_MAX, messageLength, signMsg, signOutcome, yearbookUrl, type AdenaTxResponse, type YearbookStatus } from '@/lib/yearbook';
+import { loungeUrl, MESSAGE_MAX, messageLength, signMsg, signOutcome, yearbookUrl, type AdenaTxResponse, type YearbookStatus } from '@/lib/yearbook';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
 import { useCopy } from './useLocale';
@@ -124,7 +124,10 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
       {status.signed ? (
         <>
           <p className="gw-kicker">{c.ybSigned(titleOf(status.signed))}</p>
-          <ExtLink href={yearbookUrl(season, address)}>{c.ybView}</ExtLink>
+          <div className="gw-yb-links">
+            <ExtLink href={yearbookUrl(season, address)}>{c.ybView}</ExtLink>
+            <ExtLink href={loungeUrl()}>{c.ybLounge}</ExtLink>
+          </div>
         </>
       ) : claim && (
         <>
