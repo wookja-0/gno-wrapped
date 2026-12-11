@@ -71,6 +71,12 @@ func fetch(ctx context.Context, c config) error {
 	if err != nil {
 		return fmt.Errorf("latest height: %w", err)
 	}
+	if c.UntilBlock > 0 {
+		if c.UntilBlock > tip {
+			return fmt.Errorf("block %d isn't out yet: the tip is %d", c.UntilBlock, tip)
+		}
+		tip = c.UntilBlock
+	}
 	if st.FetchedTo > tip {
 		log.Printf("up to date (fetchedTo=%d, tip=%d)", st.FetchedTo, tip)
 		return nil

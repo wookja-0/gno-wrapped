@@ -163,6 +163,20 @@ Measured on onyx-1 on 2026-12-10. Storage costs 100 ugnot a byte; `GNOT` = 1,000
 
 The storage deposit is held while the signature is on chain.
 
+### Check the root
+
+The realm can't read mainnet, so a season's root is the admin's word until you check it. Every root
+names the mainnet block its data runs to ([`Root`](gno/r/wrapped/v3/wrapped.gno), the season's page and
+the `RootPosted` event), and anyone can rebuild it from mainnet up to that block:
+
+```sh
+docker compose build batch
+docker compose run --rm batch root <block>   # a quarter of an hour: it reads the season off the public indexer
+```
+
+It prints the root, the date and the shares to compare with the ones on chain. It uses a directory of
+its own, so it doesn't touch a running site's data.
+
 ## Deployments
 
 All on `onyx-1`, in the namespace `nym-realmwrapped001`, registered with
@@ -305,6 +319,7 @@ To deploy your own yearbook, build a claim snapshot and post its root:
 
 ```sh
 docker compose stop ingest && docker compose run --rm batch claim   # data/out/s1/claim/root.json
+docker compose start ingest
 gnokey maketx addpkg -pkgdir ./gno/r/wrapped/v2 -pkgpath gno.land/r/<namespace>/wrapped/v2 \
   -gas-fee 1000000ugnot -gas-wanted 100000000 -broadcast -chainid onyx-1 \
   -remote https://rpc.onyx.testnets.gno.land:443 <key>

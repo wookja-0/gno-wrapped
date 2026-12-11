@@ -3,7 +3,7 @@ import { messageLength, qevalString, signMsg, signOutcome, yearbookUrl, type Cla
 
 const claim: Claim = {
   season: 's1', root: 'ab'.repeat(32), dataAsOf: '2026-12-10', persona: 'realm-hopper',
-  achievements: 'century,streak', index: 7, total: 5052, proof: 'cd'.repeat(64),
+  achievements: 'century,streak', stats: '77,12,9,100', index: 7, total: 5052, proof: 'cd'.repeat(64),
 };
 
 describe('signMsg', () => {
@@ -11,8 +11,8 @@ describe('signMsg', () => {
     const m = signMsg('g1caller', claim, 'hello');
     expect(m.type).toBe('/vm.m_call');
     expect(m.value).toMatchObject({ caller: 'g1caller', send: '', func: 'Sign' });
-    expect(m.value.pkg_path).toMatch(/^gno\.land\/r\/nym-realmwrapped001\/wrapped\/v2$/);
-    expect(m.value.args).toEqual(['s1', 'realm-hopper', 'century,streak', '7', '5052', claim.proof, 'hello']);
+    expect(m.value.pkg_path).toMatch(/^gno\.land\/r\/nym-realmwrapped001\/wrapped\/v3$/);
+    expect(m.value.args).toEqual(['s1', 'realm-hopper', 'century,streak', '77,12,9,100', '7', '5052', claim.proof, 'hello']);
   });
 });
 
@@ -65,6 +65,6 @@ describe('messageLength', () => {
 
 describe('yearbookUrl', () => {
   it("links to the signature's page on gnoweb", () => {
-    expect(yearbookUrl('s1', 'g1abc')).toMatch(/^https:\/\/[^/]+\/r\/nym-realmwrapped001\/wrapped\/v2:s1\/g1abc$/);
+    expect(yearbookUrl('s1', 'g1abc')).toMatch(/^https:\/\/[^/]+\/r\/nym-realmwrapped001\/wrapped\/v3:s1\/g1abc$/);
   });
 });
