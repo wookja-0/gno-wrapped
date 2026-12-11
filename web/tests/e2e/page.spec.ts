@@ -992,7 +992,7 @@ test.describe('yearbook', () => {
     await yearbook(page, { claim: CLAIM, signed: null });
     await open(page, `/s1/${ADDR}?fixture=full`);
     await expect(card(page)).toContainText('Put your persona, Realm Hopper, and your achievements on chain');
-    await expect(card(page)).toContainText('About 0.5 test GNOT');
+    await expect(card(page)).toContainText('About 0.4 test GNOT');
     await card(page).getByLabel('Your line (optional)').fill('hello, season one');
     await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
     await expect(card(page)).toContainText('Signed on chain as Realm Hopper.');
