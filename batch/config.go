@@ -22,6 +22,7 @@ type config struct {
 	DataDir      string
 	ChunkBlocks  int
 	RequestDelay time.Duration
+	UntilBlock   int // the last block to fetch; 0 for the tip
 }
 
 func loadConfig() config {
@@ -31,6 +32,7 @@ func loadConfig() config {
 		DataDir:      env("DATA_DIR", "../data"),
 		ChunkBlocks:  envInt("CHUNK_BLOCKS", 10000),
 		RequestDelay: envDuration("REQUEST_DELAY", 3*time.Second),
+		UntilBlock:   envInt("UNTIL_BLOCK", 0),
 	}
 }
 

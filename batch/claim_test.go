@@ -89,7 +89,7 @@ func TestClaimSnapshot(t *testing.T) {
 		"v9.json":       `{"g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh":{"dataAsOf":"2026-12-09","txCount":77,"calendar":{"activeDays":12},"firstTx":{"mainnetDay":9},"personaRank":{"rank":2,"of":9},"persona":{"id":"realm-hopper"},"achievements":[{"id":"streak"},{"id":"century"}]}}`,
 		"vf.json":       `{"g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu":{"dataAsOf":"2026-12-10","persona":{"id":"builder"},"achievements":[]}}`,
 		"v3.json":       `{"g1v3shve2lta047h6lta047h6lta047h6lel7d9l":{"dataAsOf":"2026-12-10","persona":{"id":"first-steps"},"achievements":[{"id":"early"}]}}`,
-		"meta.json":     `{"dataAsOf":"2026-12-10"}`,
+		"meta.json":     `{"dataAsOf":"2026-12-10","fetchedToHeight":2178968}`,
 		"personas.json": `{"addresses":3,"personas":[{"id":"builder","count":1},{"id":"validator","count":0}],"achievements":{"early":1,"streak":2}}`,
 	}
 	for name, body := range shards {
@@ -104,11 +104,12 @@ func TestClaimSnapshot(t *testing.T) {
 	var meta struct {
 		Root     string
 		DataAsOf string
+		Block    int
 		Shares   string
 		Total    int
 	}
 	readJSON(t, filepath.Join(out, "claim", "root.json"), &meta)
-	if meta.Total != 3 || meta.DataAsOf != "2026-12-10" || meta.Shares != "builder=3333,early=3333,streak=6667,validator=0" {
+	if meta.Total != 3 || meta.DataAsOf != "2026-12-10" || meta.Block != 2178968 || meta.Shares != "builder=3333,early=3333,streak=6667,validator=0" {
 		t.Fatalf("root.json = %+v", meta)
 	}
 	root, _ := hex.DecodeString(meta.Root)

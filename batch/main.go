@@ -6,6 +6,8 @@
 //	wrapped build   aggregate the raw cache into per-address JSON (no network)
 //	wrapped stats   print distributions from the raw cache (no network)
 //	wrapped claim   snapshot the built recaps into the yearbook realm's Merkle tree (out/<season>/claim)
+//	wrapped root N  rebuild the season from mainnet up to block N, apart from the data directory, and
+//	                print its yearbook root, to check the one the realm has (a few minutes)
 //	wrapped all     fetch, then build
 package main
 
@@ -54,7 +56,9 @@ func main() {
 	case "stats":
 		err = stats(c)
 	case "claim":
-		err = claim(c)
+		err = locked(func() error { return claim(c) })
+	case "root":
+		err = checkRoot(ctx, c, os.Args[2:])
 	case "all":
 		err = locked(func() error {
 			if err := fetch(ctx, c); err != nil {
@@ -63,7 +67,7 @@ func main() {
 			return build(c)
 		})
 	default:
-		err = fmt.Errorf("unknown command %q (live | fetch | verify | build | stats | claim | all)", cmd)
+		err = fmt.Errorf("unknown command %q (live | fetch | verify | build | stats | claim | root | all)", cmd)
 	}
 	if err != nil {
 		log.Fatal(err)
