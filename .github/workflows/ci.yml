@@ -56,9 +56,9 @@ jobs:
         env:
           GNOROOT: ${{ github.workspace }}/.gnoroot
         run: |
-          "$RUNNER_TEMP/gno" fmt -diff ./r/wrapped ./r/wrapped/v2
-          "$RUNNER_TEMP/gno" lint ./r/wrapped ./r/wrapped/v2
-          "$RUNNER_TEMP/gno" test -v ./r/wrapped ./r/wrapped/v2
+          "$RUNNER_TEMP/gno" fmt -diff ./p/card ./r/wrapped ./r/wrapped/v2 ./r/wrapped/v3 ./r/lounge
+          "$RUNNER_TEMP/gno" lint ./p/card ./r/wrapped ./r/wrapped/v2 ./r/wrapped/v3 ./r/lounge
+          "$RUNNER_TEMP/gno" test -v ./p/card ./r/wrapped ./r/wrapped/v2 ./r/wrapped/v3 ./r/lounge
 
   web:
     runs-on: ubuntu-latest
